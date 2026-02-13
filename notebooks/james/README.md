@@ -2,18 +2,57 @@
 
 [[_TOC_]]
 
+# 2026-02-12: Initial Brainstorming
+[Document](https://docs.google.com/document/d/1QM_x9dYRkb4iBhFCPCjthgmRiEJe831lwzL31uhU8gc/edit?tab=t.0#heading=h.2p7qskylwmcu)
+Looking into what are the different design constraints we need to think about for the robot. Mainly, factors include:
+- Height / Center of Mass
+- Mass / Weight
+- Maximum Theoretical Tilt Angle
+Question: How should we go about constraining these? Once we set the constraints, this sets up constraints for parts and components we will want to use for our actual robot and design...
+
+Let's go ahead and set a few constraints and do some napkin math:
+- Max Height: 30cm, and assuming center of mass is roughly center, then the radius for our torque calculation is about 0.15m.
+- Max Mass: 2.5kg, motors aren't super heavy and we don't anticipate having an extremely heavy battery or chassis. However the mass of the flywheel might be a bit of a concern.
+- Max Tilt: $\pm 45 \degree$ to ensure the robot is very capable of bringing itself back upright. Although this might lead to the requirements for the roll being quite tricky.
+
+Doing some napkin math:
+$\tau = r \cdot F = (0.15)(2.5 * 9.81 * sin(45)) = 3.13\text{ Nm}$
+
+This would mean that the absolute minimum torque needed from the motors would be about 3.13Nm... But for safety, we would want double that to prevent motor burnout. So it's more like 6.26Nm.
+
+Potential motor candidate?: [Motor](https://www.digikey.com/en/products/detail/dfrobot/FIT0186/6588528)
+Corresponding motor driver: [Driver](https://www.digikey.com/en/products/detail/dfrobot/DFR0601/10279757)
+
+Only issue with this approach with the current constraints is that we would need four of these to actually hit the safety requirement of 6.26Nm. So not so viable... and not to mention some sort of gearbox would be need to mesh all the motors together.
+
+New constraints: Lower max height with decreased mass?
+- Max height: 0.2m (COM 0.1m)
+- Max mass: 2.0kg
+- Max tilt: $\pm 45 \degree$
+
+Napkin math:
+$$
+\tau = r \cdot F = (0.1)(2.0 * 9.81 * sin(45)) = 1.387\text{ Nm}
+$$
+
+With this constraint it would be possible to use two of the FIT motors linked above for the drive wheel since each have a stall torque of 1.669Nm.
+
+Assuming we went through with this... next challenges would be 1.) the wheel being used and 2.) what does the mechanical construction look like? And how does the wheel actually get driven?
+
+See WheelBot for some inspiration, designw as a little complicated though.
+
+Idea: Motor D-Shaft -> Hex Shaft -> Wheel with Hex Hub <- Hex Shaft <- Motor D-Shaft
+
+Issues: We'd need a wheel that had a hex hub, trying to make room for the motors to make this direct drive work would be tricky and the actual CAD might be odd. Not to mention the wheel might need a hub adapter too.
+
+Other things to consider: BMS? Power Distribution? Computer Vision processor?
+
+At the very least, the constraints above might be workable between the max height, mass, and tilt.
 # 2026-02-19: Design Discussion with Team
 Add entries here
 
 # 2026-02-20: ESP32 Selection
-<<<<<<< HEAD
-<<<<<<< HEAD
 This was on my desktop for some reason... might have to tweak.
-=======
->>>>>>> 3cff58e (esp32 selection)
-=======
-This was on my desktop for some reason... might have to tweak.
->>>>>>> d5c7f0f (esp32 selection)
 
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
