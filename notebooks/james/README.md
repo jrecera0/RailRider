@@ -50,6 +50,14 @@ Other things to consider: BMS? Power Distribution? Computer Vision processor?
 
 At the very least, the constraints above might be workable between the max height, mass, and tilt.
 
+# 2026-02-13: Proposal Document Work
+High level block diagram:
+![High Level Block Diagram](imgs/02-13-26_blckdiag.png)
+
+Generally speaking, even if specific components haven't been selected yet, this should fit the general requirements of our system. Main systems are the flywheel and drive wheel, which will need to have their own sort of sensing so we know the exact speeds of each motor for our control loops. The control system will be handled with the ESP32 and the IMU for sensing the current orientation and tilt of the robot to know how much it needs to correct itself to put itself upright. Power is a different concern since each motor will need to have likely ~12V each, while the actual control subsystem will need 3.3V for sensors and the MCU. There's also the RPi to worry about with the Computer Vision subsystem so we'll need 5V to be supplied there as well.
+
+Tldr: Block Diagram is pretty self explanatory but more specifically outline the different individual components we'll need for connecting all the different parts of our robot together, minus considering the actual packaging of all the parts of the robot. 
+
 # 2026-02-19: Design Discussion with Team
 [Document](https://docs.google.com/document/d/1hXud50kAcZfH0jbo-bc8FCHqAZOl4wBraPSR7IJbeE0/edit?tab=t.0)
 
