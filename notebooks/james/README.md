@@ -94,6 +94,13 @@ Various links:
 - https://sites.google.com/view/wheelbot/start
 - https://github.com/AndReGeist/wheelbot
 
+TA Meeting:
+- Extra credit opportunity to get PCB reviewed
+- Ordering parts through my.ece might take a bit so be mindful of shipping
+- Talk to the machine shop about manufacturing parts of we need, deadline is passed but we could still talk with Jordan
+- TA is available for any questions
+- Getting in touch with a professor would be good for trying to get additional help with robotics and design details
+
 # 2026-02-20: ESP32 Selection
 Q: Which ESP32 do we select? Because there are... a lot of different types. See image below:
 ![ESP32 Comparison](imgs/02-20-26_esp32.png)
