@@ -4,6 +4,7 @@
 
 # 2026-02-12: Initial Brainstorming
 [Document](https://docs.google.com/document/d/1QM_x9dYRkb4iBhFCPCjthgmRiEJe831lwzL31uhU8gc/edit?tab=t.0#heading=h.2p7qskylwmcu)
+
 Looking into what are the different design constraints we need to think about for the robot. Mainly, factors include:
 - Height / Center of Mass
 - Mass / Weight
@@ -48,11 +49,44 @@ Issues: We'd need a wheel that had a hex hub, trying to make room for the motors
 Other things to consider: BMS? Power Distribution? Computer Vision processor?
 
 At the very least, the constraints above might be workable between the max height, mass, and tilt.
+
 # 2026-02-19: Design Discussion with Team
-Add entries here
+[Document](https://docs.google.com/document/d/1hXud50kAcZfH0jbo-bc8FCHqAZOl4wBraPSR7IJbeE0/edit?tab=t.0)
+
+Ironing out specific design considerations after brainstorming specific requirements...
+- Using BRUSHED motors to cut back on cost, as BLDC motors are rather expensive
+- Using H-Bridges for motor control also to cut back on cost, as using PWM makes them straightforward to use
+- Main thing to note: Need to make sure selected H-Bridge driver will be capable of handling enough current without burning out while allowing our motors to function at max capacity.
+- General target of scale of our robot: Medium, about $300-$400 in terms of budget
+
+Updated constraints / considerations:
+- $\pm 30 \degree$ tilt
+- Size of robot? Agreed on medium.
+- How tight of a package are we going to try for?
+- How much are we willing to spend?
+
+Cost benefit analysis between small and big robot:
+- Small Robot
+    - More basic driver boards
+    - Cheaper
+    - Smaller torque requirement
+    - Could get away with higher tilt angle if we’re smart about the mechanical design and motor selection
+    - Arguably safer as James is the only one with experience with mechanical design with robots
+    - Might be complicated to fit everything into a small package
+- Bigger robot
+    - Need more expensive and robust motor controller boards and motors
+    - Expensive
+    - Will have higher overall torque requirement
+    - Would likely have to pretty tightly constrain the tilt angle to cut back on torque requirements and cost
+    - Cooler :) but higher risk and very high chance of failure
+
+Other thing of note: Batteries and BMS? I have 6V NiCD batteries but their health is questionable. Using these would cut back on cost but they might not be capable in terms of how much power / current they can provide (2.8A as opposed to LiPos being able of providing loads of current). Would constrain our design. Do we want to go LiPo? Chargers and batteries are a bit expensive and not to mention there is a safety concern and the need to make sure we have a safe battery monitoring system if we do use LiPo. Increases PCB complexity.
+
+Various links:
+- https://sites.google.com/view/wheelbot/start
+- https://github.com/AndReGeist/wheelbot
 
 # 2026-02-20: ESP32 Selection
-This was on my desktop for some reason... might have to tweak.
 
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
