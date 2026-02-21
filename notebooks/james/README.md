@@ -5,6 +5,9 @@
 # 2026-02-19: Design Discussion with Team
 Add entries here
 
+# 2026-02-20: ESP32 Selection
+This was on my desktop for some reason... might have to tweak.
+
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
 - Use two flywheels for holonomic robot control
