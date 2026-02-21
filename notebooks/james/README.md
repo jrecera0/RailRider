@@ -6,7 +6,10 @@
 Add entries here
 
 # 2026-02-20: ESP32 Selection
+<<<<<<< HEAD
 This was on my desktop for some reason... might have to tweak.
+=======
+>>>>>>> 3cff58e (esp32 selection)
 
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
