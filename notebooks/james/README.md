@@ -87,6 +87,20 @@ Various links:
 - https://github.com/AndReGeist/wheelbot
 
 # 2026-02-20: ESP32 Selection
+Q: Which ESP32 do we select? Because there are... a lot of different types. See image below:
+![ESP32 Comparison](imgs/02-20-26_esp32.png)
+
+There are a lot of different platforms we could build on top of, but the main key benefit and justification for going ESP32 is that it's a platform I'm familiar with and that I understand the quirks of. I'm no strager to reading the reference manuals and can take the time to figure out each of the hardware pins. With that being said, what's the focus here?
+- Speed / Clock of Processor?
+- Concurrency with multiple cores?
+- Is WiFi / BLE critical?
+- How many GPIO pins do we need?
+- How much build in storage do we need for our program?
+- How many ADC channels are we realistically going to need?
+
+Resource: [Link](https://www.espboards.dev/blog/esp32-soc-options/)
+
+After some thought I do believe the biggest focus for us is going to be us needing as many GPIO pins as possible to make sure we won't be short with the final design. As the final design is still very much up in the air, just having as many pins available to us will work out best. Therefore the ESP32-S3 will work best. And as it turns out, it appears that the ESP32-S3-WROOM-1 is available for us in the E-Shop as well which makes things much easier.
 
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
