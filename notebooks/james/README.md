@@ -117,6 +117,15 @@ Resource: [Link](https://www.espboards.dev/blog/esp32-soc-options/)
 
 After some thought I do believe the biggest focus for us is going to be us needing as many GPIO pins as possible to make sure we won't be short with the final design. As the final design is still very much up in the air, just having as many pins available to us will work out best. Therefore the ESP32-S3 will work best. And as it turns out, it appears that the ESP32-S3-WROOM-1 is available for us in the E-Shop as well which makes things much easier.
 
+# 2026-02-21: ESP32 Details
+Specific documentation and information for working with ESP32:
+- Hardware Design Guidelines: https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/index.html
+- Crystal Clock not required for our specific ESP32 unless we need to sychronize sensors or need some form of sleep with our board: https://community.platformio.org/t/using-external-xtal-as-clock-source/41353
+- By using this, basically the ESP32 just starts to become a breakout board and we don't have to worry as much about some lower level circuitry to make the MCU work
+- Datasheet: https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf
+- Example layout for PCB design of how we breakout the pins for the ESP32: ![alt text](imgs/02-21-26_breakout.png)
+- Pinout of DevkitC: https://randomnerdtutorials.com/esp32-s3-devkitc-pinout-guide/
+
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
 - Use two flywheels for holonomic robot control
