@@ -126,6 +126,56 @@ Specific documentation and information for working with ESP32:
 - Example layout for PCB design of how we breakout the pins for the ESP32: ![alt text](imgs/02-21-26_breakout.png)
 - Pinout of DevkitC: https://randomnerdtutorials.com/esp32-s3-devkitc-pinout-guide/
 
+# 2026-02-24: Attempt at Finalizing Design
+[Document](https://docs.google.com/document/d/13y2IFj0PUBytpsF0ZFtgTyivvGQDUN3C6tDzNuMdhvY/edit?tab=t.0#heading=h.mxrtof33ka8a)
+
+Power: Must be capable of outputting 12V for motors, and a cobination of 5V and 3.3V for PCB and Pi
+- Using 6V NiMH packs that I already own, each of them are 2800mAh and we can try to put them in a 2S2P configuration to get more current and a voltage closer to 12V for our main bus
+- Safety: Have fuses and some sort of switching / arming system, either an XT60 connector or an actual switch
+- Using basic buck converters we can buy from amazon to step down the 12V to 5V and 3.3V.
+- Note: Might want or need caps by the driver boards to smooth the input voltages going into the motors.
+
+Control System: Pretty much the MCU and the IMU and that's it.
+- Using ESP32-S3-WROOM-1... see documentation on espressif for usage
+- IMU of choice: ICM-42688-P for accuracy
+- Make sure motor has drive wheel encoder included so we have immediate feedback and don't have to figure out how to install an encoder to our system.
+
+Motors: Need one each for the flywheel and for the drive wheel.
+- Drivewheel: Ideally, 12V brushed, at least about 100RPM with a torque around 1.6... FIT motors from previous week and brainstorming should fit.
+- Flywheel: Need something with high RPM, 775 motors are a good pick for being cheap very fast at the drawback of unfortunately taking a fair bit of current. Also 12V brushed.
+- Motor Drivers: Likely IBT-2, they can handle high current... only catch is with the current power system, we might have to delibrately limit how much power the drivers consume so as to not introduce a ton of voltage sag when the system is under load.
+
+
+Mecahnical Systems / Belt Drive:
+- Focused on using HTD 5M timing belts, with a 9mm width since they're better suited for high torque applications. 
+- Find some belt gears that could fit some standard shaft diameter sizing... e.g. 5mm bore for the 775 motors since that's their standard size, and then 8mm bore for linear shaft.
+- Gear ratio of somewhere around 1:3 or 2:3 should be enough mecahnical advantage for the drive wheel if necessary
+- Off the shelf parts with 608 bearings, linear shafts, and shaft collars should be easy enough source and clamp everything in place.
+- PETG for 3D printing parts after CAD is done; heat inserts for screwing in M3 screws for all the parts.
+
+# 2026-02-25 Design issues
+So turns out just trying to throw out random dimensions and theoretical parts that could fit together doesn't really work because when you start trying to look for... very specifically sized parts, you run into the issue of these parts not existing. For instance: Trying to find components with a 5mm bore simply don't exist so... trying to find components for the 775 motors was something of a nightmare.
+
+Resources on where to get parts:
+- GoBILDA: https://www.gobilda.com/
+- ServoCity: https://www.servocity.com/
+
+Main observation between these two sites is that GoBILDA seems to be a lot more heavily focused towards catering to FTC compliant parts, whereas ServoCity is a little bit more general (but still pretty heavily focused on FTC catered components).
+
+Initial BOM can be found here: https://docs.google.com/spreadsheets/d/11F1tzMb60GNuQX-u3eMTeGIETYG70GjJCHKEEeHHZVM/edit?gid=1467253717#gid=1467253717
+
+Parts aren't really coming together though so some design decisions might have to be made to make things better fit together. Perhaps the move might be to use GoBILDA instead so that everything can more easily fit together?
+
+Some components of note:
+- Wheel: https://www.gobilda.com/3601-series-rhino-wheel-14mm-bore-96mm-diameter/
+- Wheel hub: https://www.gobilda.com/1313-series-hyper-hub-8mm-rex-bore/
+- Rex Shaft: https://www.gobilda.com/aluminum-rex-shafting/
+- Motor: https://www.gobilda.com/5203-series-yellow-jacket-motor-1-1-ratio-24mm-length-8mm-rex-shaft-6000-rpm-3-3-5v-encoder/
+- 16T Pulley: https://www.gobilda.com/3417-series-5mm-htd-pitch-set-screw-pinion-timing-belt-pulley-8mm-rex-bore-16-tooth/
+- 24T Pulley: https://www.gobilda.com/3417-series-5mm-htd-pitch-set-screw-pinion-timing-belt-pulley-8mm-rex-bore-24-tooth/
+
+I'm thinking if we go ahead and force ourselves to use the ecosystem with GoBilda, that we can put something together that will work for certain at the expense of... money. But at least if we were to use rex shafts it would greatly simplify some of the complexities and problems I've been running into when it comes to not being able to find parts that fit together nicely.
+
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
 - Use two flywheels for holonomic robot control
