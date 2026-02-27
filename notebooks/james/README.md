@@ -153,7 +153,7 @@ Mecahnical Systems / Belt Drive:
 - Off the shelf parts with 608 bearings, linear shafts, and shaft collars should be easy enough source and clamp everything in place.
 - PETG for 3D printing parts after CAD is done; heat inserts for screwing in M3 screws for all the parts.
 
-# 2026-02-25 Design issues
+# 2026-02-25: Design issues
 So turns out just trying to throw out random dimensions and theoretical parts that could fit together doesn't really work because when you start trying to look for... very specifically sized parts, you run into the issue of these parts not existing. For instance: Trying to find components with a 5mm bore simply don't exist so... trying to find components for the 775 motors was something of a nightmare.
 
 Resources on where to get parts:
@@ -175,6 +175,18 @@ Some components of note:
 - 24T Pulley: https://www.gobilda.com/3417-series-5mm-htd-pitch-set-screw-pinion-timing-belt-pulley-8mm-rex-bore-24-tooth/
 
 I'm thinking if we go ahead and force ourselves to use the ecosystem with GoBilda, that we can put something together that will work for certain at the expense of... money. But at least if we were to use rex shafts it would greatly simplify some of the complexities and problems I've been running into when it comes to not being able to find parts that fit together nicely.
+
+# 2026-02-26: BOM Design Finalization, Rough CAD Layout
+After some work with hopping around a number of different sites to make sure I could fit together generic components with some from the GoBILDA ecosystem, finalized BOM has been put together here: https://docs.google.com/spreadsheets/d/11F1tzMb60GNuQX-u3eMTeGIETYG70GjJCHKEEeHHZVM/edit?pli=1&gid=1467253717#gid=1467253717
+
+Key notes:
+- Flywheel from GoBILDA might be undersized, but at least it fits directly on the motor shaft that they have being sold in their store. Also there are holes around the edge so in theory more mass could be added to the rim if we needed to change the moment of inertia of the disc.
+- LiFePO4 chosen as the battery... Although saving money with my NiMH batteries might work, the current requirement just wouldn't work out with all the motors. 775s take a lot of current, and considering the max continuous draw for the NiMH batteries would be... at most 2.2A, this isn't nearly enough to satisfy the requirement for the motors that want 10's of amps to run at full power. However there's the question of why not LiPo... really I just don't want to have to worry about safety as much so this is a good middle ground for a high enough current battery that works for our application, that's ligher than using a bunch of NiMH batteries. Not a terrible cost, is mostly light, charging isn't a huge hazard and is 100% workable for our system without having an underspecced power source.
+- Cost: Because we're using GoBILDA, this will be expensive. Keep in mind shipping times as parts will take a while to arrive
+
+CAD Model Screenshots, mostly just showing packaging and not quite how the chassis will actually form around all the parts:
+![CadBack](imgs/02-26-26_cadbackpkg.png)
+![CadFront](imgs/02-26-26_cadpkg.png)
 
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
