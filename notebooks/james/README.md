@@ -274,6 +274,26 @@ Ironed out specific design details with the team to make sure everyone is on the
 - Need to figure out a why how we'll manufacture a custom flywheel, the one from GoBILDA is far too undersized to confidently balance the robot so... we want to be able to make a larger one for our design hopefully.
 - Breadboard demo, what are we doing? Parts for our robot will not arrive nearly quickly enough so we will need to put something together from scratch... we were thinking we could use the RPi, set up a basic interface for us to connect to running computer vision, and then using the ECE110 kit, make a very basic self balancing robot of some sort with just two wheels? At the very least we could try for something basic with the 110 kit since those had motors even if it's not what we'll be using for the final product.
 
+# 2026-03-03: Design Presentation Feedback + Brainstorming
+Post presentation, feedback from Professor Kim revealed that there was a critical flaw with our robot design. Namely, holonomic drive was not possible with our robot design with the flywheel configuration, and that the robot turning at all actually wouldn't be possible at all due to the flat wheel, as a unicycle's ability to turn actually relies on the wheel footprint being curved. This introduced a few new requirements into our design that we had to think about:
+- How do we get the robot to tilt so that we can actually steer the robot around?
+- How can we achieve true holonomic turning? Professor Kim had recommended another flywheel but at least with our currrent BOM, this would require much more money and trying to fit in the flywheel someplace would also prove challenging. 
+
+We looked to Professor Kim's research and projects and tried to take some inspiration from them - namely, power solution, how he manufactured some of the mechanical components (looks like primarily 3D printing, using TPU for the drivewheel, and gluing / screwing in sections for the wheelbot). At this point we hadn't made a decision yet on how we would modify the design but we knew that we wanted to definitely enable holonomic drive so we could more easily manuver the robot around, as well as fix the wheel footprint so it would be able to traverse around much more easily too.
+
+Some solutions:
+- Print the Rhino wheel ourselves, or at least use a custom rim while using the same mounting hardware with the rex shaft. Model would be easy enough to tweak, and we could fix the footprint at least to be curved for our usecase.
+    - Problem: Printing with TPU is hard! And I don't have a lot of experience printing with TPU even if I've been 3D printing for the past 7 years! 
+    - Also I don't know if my printer can hold up to it currently since it's currently falling apart, it has yet to completely fail but it's worrying enough to where I'd be iffy trying to learn how to work with TPU on the fly.
+    - Also also I don't have a filament drying box which would make TPU printing marginally harder.
+- Other solution: Keep the wheel the same, and turn the flywheel towards an entirely different axis. See the below image:
+![horzfly](imgs/03-03-26_horzfly.png)
+    - The idea here is that the fact that the flat footprint of the drive wheel is wide enough so that the robot won't even tilt to begin with... and then we could just leverage the flywheel laying flat with the horizon to turn in place. This would introduce some maneuverability issues because we wouldn't be able to tilt the robot at all, but at least turning in place would be then made possible. It seems like a dumb solution but it would technically work.
+
+Professor Kim Papers:
+- ece.illinois.edu/news/monocycle-robot
+- https://ieeexplore.ieee.org/document/10423226
+
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
 - Use two flywheels for holonomic robot control
