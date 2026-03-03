@@ -264,6 +264,15 @@ This one is less confusing. You have a flywheel, the flywheel gets bolted to the
 ## Misc.
 All remaining parts are just necessities, like filament, M3 or M4 screws, probably some spade connectors so we can connect to the battery… it’s really just general supplies for assembly. Most of it I think we can source from the lab or from the self service shop, but these shouldn’t be too expensive. It’s just things for fastening things down and assembly. We do need to sanity check that we have everything here… I don’t know if we have all the wire gauges we’ll need for the final assembly, and I only have a finite number of jumper wires but all the parts above are the critical ones. Everything else is just sorta… “glue” if that makes sense. 
 
+## Final CAD Assembly
+![frontCADA](imgs/02-27-26_cadfront.png)
+![backCADA](imgs/02-27-26_cadback.png)
+
+# 2026-03-02: Team Meeting - Design Document Review
+Ironed out specific design details with the team to make sure everyone is on the same page. Assigned who will talk about what for individual sections of the design before our presentation, as well as made sure everyone had a general understanding of what the design was. Also made some notes about next step actions for the project, namely:
+- We should try to talk to Professor Kim afterwards, as he has a lot of background in robotics that we don't necessarily have and could give us some invaluable feedback to our project.
+- Need to figure out a why how we'll manufacture a custom flywheel, the one from GoBILDA is far too undersized to confidently balance the robot so... we want to be able to make a larger one for our design hopefully.
+- Breadboard demo, what are we doing? Parts for our robot will not arrive nearly quickly enough so we will need to put something together from scratch... we were thinking we could use the RPi, set up a basic interface for us to connect to running computer vision, and then using the ECE110 kit, make a very basic self balancing robot of some sort with just two wheels? At the very least we could try for something basic with the 110 kit since those had motors even if it's not what we'll be using for the final product.
 
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
