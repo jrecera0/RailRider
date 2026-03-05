@@ -2891,6 +2891,89 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Mechanical:MountingHole"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(property "Reference" "H"
+				(at 0 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole"
+				(at 0 3.175 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Mounting Hole without connection"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "MountingHole_0_1"
+				(circle
+					(center 0 0)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:GND"
 			(power)
 			(pin_numbers
@@ -3070,24 +3153,76 @@
 		(uuid "0060d63f-6a78-4433-830f-ce915b5fbe7b")
 	)
 	(no_connect
+		(at 68.58 60.96)
+		(uuid "09403c4b-d15a-4eeb-94f1-6d2ec27a96d9")
+	)
+	(no_connect
 		(at 144.78 35.56)
 		(uuid "11023ed4-7ba9-4a39-a996-800cef0f4be5")
+	)
+	(no_connect
+		(at 34.29 68.58)
+		(uuid "1b28cd36-fd6b-4407-b08b-097be0755782")
 	)
 	(no_connect
 		(at 144.78 25.4)
 		(uuid "2ff74756-686a-452d-9eca-27aeddcdfaab")
 	)
 	(no_connect
+		(at 144.78 38.1)
+		(uuid "3020aac3-21b8-42d0-ae49-1c73a4475eb8")
+	)
+	(no_connect
+		(at 68.58 43.18)
+		(uuid "318e3b71-18d8-4889-b2dc-e8e8a9243447")
+	)
+	(no_connect
+		(at 34.29 35.56)
+		(uuid "4b43aa5a-4df3-447a-816f-bd3e2a2aa21b")
+	)
+	(no_connect
+		(at 68.58 58.42)
+		(uuid "53747519-1f00-40b4-91d9-dadb90e2d03e")
+	)
+	(no_connect
 		(at 68.58 63.5)
 		(uuid "584052e6-119a-472d-9294-6f77f33e4db2")
+	)
+	(no_connect
+		(at 68.58 22.86)
+		(uuid "5bc68422-d9f1-434e-8ed5-bdd6d4ed0744")
 	)
 	(no_connect
 		(at 68.58 66.04)
 		(uuid "672bd3aa-64c6-4ad0-8252-4f773d37f7b0")
 	)
 	(no_connect
+		(at 34.29 48.26)
+		(uuid "6f378256-d87b-4061-8eb2-77ffff4e501e")
+	)
+	(no_connect
 		(at 111.76 20.32)
 		(uuid "6f88be41-3ab6-4ce0-8861-46a44a28f37c")
+	)
+	(no_connect
+		(at 68.58 55.88)
+		(uuid "732a736d-e6d5-4277-9162-74cc7db3e896")
+	)
+	(no_connect
+		(at 34.29 38.1)
+		(uuid "7397fdf7-f001-4687-b1b0-02013645767f")
+	)
+	(no_connect
+		(at 68.58 50.8)
+		(uuid "74058087-99fc-4b47-8ed1-b32533d6fb6c")
+	)
+	(no_connect
+		(at 34.29 50.8)
+		(uuid "769e4ff3-b636-46ee-beb1-ca182235dddf")
+	)
+	(no_connect
+		(at 68.58 40.64)
+		(uuid "7ccbca1f-c52f-410c-8692-e7bd659805cb")
 	)
 	(no_connect
 		(at 111.76 22.86)
@@ -3098,8 +3233,32 @@
 		(uuid "83df26f1-9162-4b9f-82e5-84d5d5a86117")
 	)
 	(no_connect
+		(at 142.24 30.48)
+		(uuid "945b272b-90e6-4795-885f-a04db3bedd2c")
+	)
+	(no_connect
 		(at 144.78 27.94)
 		(uuid "a25cae90-73e7-4558-b1d3-c20ba66e7c0d")
+	)
+	(no_connect
+		(at 68.58 45.72)
+		(uuid "ae071fba-8b51-4c2a-bb53-6b73b66d66ab")
+	)
+	(no_connect
+		(at 142.24 33.02)
+		(uuid "d185b2bf-b6d4-4dc6-9c35-62c8a190d8bb")
+	)
+	(no_connect
+		(at 68.58 20.32)
+		(uuid "d96fe6fc-c620-4669-836e-6726c0f744ee")
+	)
+	(no_connect
+		(at 68.58 53.34)
+		(uuid "f0b101f2-0bde-44e4-9d59-f3275c55cc8b")
+	)
+	(no_connect
+		(at 68.58 48.26)
+		(uuid "fff7a1b6-89f3-4fb6-905d-c8ae645c0e09")
 	)
 	(wire
 		(pts
@@ -3130,6 +3289,16 @@
 			(type default)
 		)
 		(uuid "1290f808-6fdc-4a2e-bb62-f01eecc4fd5c")
+	)
+	(wire
+		(pts
+			(xy 29.21 43.18) (xy 34.29 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "14ef753f-3bc8-41d6-b86f-9965356383c8")
 	)
 	(wire
 		(pts
@@ -3173,6 +3342,16 @@
 	)
 	(wire
 		(pts
+			(xy 26.67 53.34) (xy 34.29 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "26f57d1a-bd46-4b4a-a0ca-2f90dcfcc329")
+	)
+	(wire
+		(pts
 			(xy 123.19 97.79) (xy 127 97.79)
 		)
 		(stroke
@@ -3210,6 +3389,36 @@
 			(type default)
 		)
 		(uuid "3c0e962c-0a78-4b55-afb6-f07b87597bd3")
+	)
+	(wire
+		(pts
+			(xy 26.67 66.04) (xy 34.29 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "408779fb-9fd5-4e1a-ab8e-fbf7b2aa3710")
+	)
+	(wire
+		(pts
+			(xy 25.4 25.4) (xy 34.29 25.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a5c4c27-03d1-4bd2-b817-f0fc437bf7c7")
+	)
+	(wire
+		(pts
+			(xy 25.4 33.02) (xy 34.29 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4e6e3be9-4496-4eb6-a2aa-693ee96078e9")
 	)
 	(wire
 		(pts
@@ -3263,6 +3472,26 @@
 	)
 	(wire
 		(pts
+			(xy 68.58 38.1) (xy 77.47 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "615910bf-05f8-40cb-b6e5-332390393cc7")
+	)
+	(wire
+		(pts
+			(xy 68.58 25.4) (xy 77.47 25.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "69656fc7-0725-413b-a07f-51e025229a52")
+	)
+	(wire
+		(pts
 			(xy 256.54 67.31) (xy 257.81 67.31)
 		)
 		(stroke
@@ -3313,6 +3542,16 @@
 	)
 	(wire
 		(pts
+			(xy 25.4 30.48) (xy 34.29 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7f011ce7-da26-4ed2-af38-530f70a99574")
+	)
+	(wire
+		(pts
 			(xy 68.58 17.78) (xy 74.93 17.78)
 		)
 		(stroke
@@ -3323,6 +3562,46 @@
 	)
 	(wire
 		(pts
+			(xy 25.4 20.32) (xy 34.29 20.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7f71ee6b-7b63-4294-a62a-950094886e26")
+	)
+	(wire
+		(pts
+			(xy 25.4 17.78) (xy 34.29 17.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8448110d-9cd7-49fa-a615-8730f9a7db95")
+	)
+	(wire
+		(pts
+			(xy 68.58 35.56) (xy 77.47 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "84cdd21b-f06c-4025-8d68-d97d5f589e49")
+	)
+	(wire
+		(pts
+			(xy 68.58 27.94) (xy 77.47 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "86cbd3d9-235f-45fd-be69-45296b7ab179")
+	)
+	(wire
+		(pts
 			(xy 111.76 38.1) (xy 115.57 38.1)
 		)
 		(stroke
@@ -3330,6 +3609,26 @@
 			(type default)
 		)
 		(uuid "93d24136-b6d0-4038-a1fe-7e9a1342e7b2")
+	)
+	(wire
+		(pts
+			(xy 26.67 60.96) (xy 34.29 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "95e4093f-3ceb-4c86-aa30-d2c219bb6d35")
+	)
+	(wire
+		(pts
+			(xy 29.21 45.72) (xy 34.29 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9692b962-ceab-4fce-8f07-f16017ed01c7")
 	)
 	(wire
 		(pts
@@ -3370,6 +3669,16 @@
 			(type default)
 		)
 		(uuid "aab8c5f5-d7d3-4e3b-9896-44d02abac1c7")
+	)
+	(wire
+		(pts
+			(xy 25.4 27.94) (xy 34.29 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac0b3c5a-969d-48f0-a1bb-8991781ec591")
 	)
 	(wire
 		(pts
@@ -3463,6 +3772,26 @@
 	)
 	(wire
 		(pts
+			(xy 68.58 30.48) (xy 77.47 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cdb49fb1-3a5c-4506-9550-4e4d05bf45c7")
+	)
+	(wire
+		(pts
+			(xy 29.21 40.64) (xy 34.29 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d27e0ddf-2a46-4a7f-97d3-a0b2758b7ec5")
+	)
+	(wire
+		(pts
 			(xy 193.04 69.85) (xy 205.74 69.85)
 		)
 		(stroke
@@ -3483,6 +3812,16 @@
 	)
 	(wire
 		(pts
+			(xy 68.58 33.02) (xy 77.47 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dc0daf02-12aa-4eb5-a45d-606d95494fee")
+	)
+	(wire
+		(pts
 			(xy 127 97.79) (xy 130.81 97.79)
 		)
 		(stroke
@@ -3490,6 +3829,16 @@
 			(type default)
 		)
 		(uuid "e1c3f869-99a0-4793-be27-c54ce62d29ba")
+	)
+	(wire
+		(pts
+			(xy 26.67 63.5) (xy 34.29 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e5f1b548-05fb-445e-bedf-27d06bca083f")
 	)
 	(wire
 		(pts
@@ -3513,6 +3862,16 @@
 	)
 	(wire
 		(pts
+			(xy 26.67 58.42) (xy 34.29 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ede5768b-fcde-4372-8494-d901cbf52d7b")
+	)
+	(wire
+		(pts
 			(xy 222.25 110.49) (xy 228.6 110.49)
 		)
 		(stroke
@@ -3530,6 +3889,16 @@
 			(type default)
 		)
 		(uuid "efe9110f-9109-4536-a750-b0f8f887e417")
+	)
+	(wire
+		(pts
+			(xy 26.67 55.88) (xy 34.29 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f34425c7-0a24-4a81-8c85-d2e0ef1c12d2")
 	)
 	(wire
 		(pts
@@ -3821,16 +4190,6 @@
 		)
 		(uuid "8c38a4af-c5cf-420d-8372-a0fe986122dc")
 	)
-	(label "IMU_I2C_SDA"
-		(at 142.24 33.02 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "8cc4a362-4e4d-4e45-9ec1-5327208db4d0")
-	)
 	(label "FLY_ENC_B"
 		(at 25.4 33.02 180)
 		(effects
@@ -4061,16 +4420,6 @@
 		)
 		(uuid "eb293606-01ad-4f4f-823a-25fe617dc4c9")
 	)
-	(label "IMU_I2C_SCL"
-		(at 142.24 30.48 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "ecf865a0-34ee-458d-abc9-ea337cf25b53")
-	)
 	(label "U1TXD"
 		(at 250.19 26.67 0)
 		(effects
@@ -4297,6 +4646,70 @@
 			(project "jrecera2_RailRiderSchem"
 				(path "/f30f9309-b66f-44dc-a9b3-4980ed81072f"
 					(reference "#PWR011")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 69.85 144.78 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "4f649425-30ef-439b-9e0b-8f068879843a")
+		(property "Reference" "H4"
+			(at 72.39 143.5099 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MountingHole"
+			(at 72.39 146.0499 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+			(at 69.85 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 69.85 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 69.85 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(instances
+			(project "jrecera2_RailRiderSchem"
+				(path "/f30f9309-b66f-44dc-a9b3-4980ed81072f"
+					(reference "H4")
 					(unit 1)
 				)
 			)
@@ -4571,6 +4984,70 @@
 		)
 	)
 	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 34.29 142.24 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "72c9bad7-190a-45a5-8719-a7f73b9beb61")
+		(property "Reference" "H2"
+			(at 36.83 140.9699 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MountingHole"
+			(at 36.83 143.5099 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+			(at 34.29 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 34.29 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 34.29 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(instances
+			(project "jrecera2_RailRiderSchem"
+				(path "/f30f9309-b66f-44dc-a9b3-4980ed81072f"
+					(reference "H2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 74.93 71.12 90)
 		(unit 1)
@@ -4732,7 +5209,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TerminalBlock:PhoenixContact_1x2"
 			(at 213.36 77.47 0)
 			(effects
 				(font
@@ -4799,7 +5276,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x08_P2.54mm_Vertical"
 			(at 106.68 30.48 0)
 			(effects
 				(font
@@ -4885,7 +5362,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_2x05_P2.54mm_Vertical"
 			(at 233.68 110.49 0)
 			(effects
 				(font
@@ -4978,7 +5455,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x08_P2.54mm_Vertical"
 			(at 149.86 27.94 0)
 			(effects
 				(font
@@ -5066,7 +5543,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TerminalBlock:PhoenixContact_1x2"
 			(at 111.76 106.68 0)
 			(effects
 				(font
@@ -5134,7 +5611,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 			(at 119.38 99.568 90)
 			(effects
 				(font
@@ -5177,6 +5654,70 @@
 		)
 	)
 	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 69.85 130.81 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e46a9190-6d47-43a0-a5a0-b4a2a8495c91")
+		(property "Reference" "H3"
+			(at 72.39 129.5399 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MountingHole"
+			(at 72.39 132.0799 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+			(at 69.85 130.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 69.85 130.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 69.85 130.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(instances
+			(project "jrecera2_RailRiderSchem"
+				(path "/f30f9309-b66f-44dc-a9b3-4980ed81072f"
+					(reference "H3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Connector:Conn_01x22_Socket")
 		(at 39.37 43.18 0)
 		(unit 1)
@@ -5203,7 +5744,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical"
 			(at 39.37 43.18 0)
 			(effects
 				(font
@@ -5331,7 +5872,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical"
 			(at 187.96 64.77 0)
 			(effects
 				(font
@@ -5411,7 +5952,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 			(at 134.62 99.568 90)
 			(effects
 				(font
@@ -5479,7 +6020,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
 			(at 251.46 67.31 0)
 			(effects
 				(font
@@ -5552,7 +6093,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical"
 			(at 63.5 45.72 0)
 			(effects
 				(font
@@ -5680,7 +6221,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 			(at 237.49 29.21 0)
 			(effects
 				(font
@@ -5787,6 +6328,70 @@
 			(project ""
 				(path "/f30f9309-b66f-44dc-a9b3-4980ed81072f"
 					(reference "#PWR06")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 34.29 129.54 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "fe9d9fb2-3016-4caa-810b-0285e546ddc2")
+		(property "Reference" "H1"
+			(at 36.83 128.2699 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MountingHole"
+			(at 36.83 130.8099 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+			(at 34.29 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 34.29 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 34.29 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(instances
+			(project ""
+				(path "/f30f9309-b66f-44dc-a9b3-4980ed81072f"
+					(reference "H1")
 					(unit 1)
 				)
 			)
