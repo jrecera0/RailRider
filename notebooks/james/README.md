@@ -294,6 +294,62 @@ Professor Kim Papers:
 - ece.illinois.edu/news/monocycle-robot
 - https://ieeexplore.ieee.org/document/10423226
 
+# 2026-03-04: Breadboard Demo Assembly
+IMU, ESP32, and RPi were all already owned and/or shipped for us to work on a demo so we met up in the lab to put together a breadboard demo. We realized our initial idea of trying to make a two-wheeled self balancing ECE 110 car wasn't going to work simply because of the chassis assembly, and trying to tape/secure the motors or wheels to one another wasn't going to work. However, in the interest of time, we decided to try creating some sort of basic control loop where a car made out of parts from an ECE 110 kit would try to drive itself to a specific set distance away from a detected AprilTag that would be put on a box for the robot to view. The general outline is as follows:
+
+- ECE 445 Demo Project
+    - Two Systems: Computer Vision, Control
+    - Computer Vision
+        - Handled by Raspberry Pi
+        - Camera options:
+            - Borrow* from InSPIRE
+            - Use Phone as Camera
+        - General Logic...
+            - Take input camera stream into code
+            - Find specific object or tag
+            - Depending on how large or small that object is within the frame, it is either classified as "close" or "far" from the robot (and the speed of the robot should be scaled accordingly)
+        - UART Communication
+            - Data goes FROM Pi TO ESP32
+            - Reported data from pi should be:
+                - Current Camera Frame dimensions
+                - Current dimensions of bounding box of detected object (math gets handled on ESP32)
+        - (Need to do all installation for Raspberry Pi OS)
+    - ESP32 
+        - Control Loop
+            - High level: Based on how "close" the detected object is, we will either speed up or slow down the car.
+        - To vary speed, need to vary the PWM signal from the microcontroller.
+        - Just need to control the H-Bridge.
+
+In short, use CV to find tag, determine how far away robot is from tag, and use robot to position itself accordingly based on how close or far it thinks the tag is. Use both the RPi and ESP32 to split apart tasks between vision and control loop.
+
+Logistics-wise, I reached out to the team regarding trying to find a specific time to meet weekly since work was still sporadic from team members due to inconsistent availability between all three of us, and schedules not lining up. 
+
+Important links (already in previous entries):
+- https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
+- ArUco marker tracking tutorial: https://www.geeksforgeeks.org/computer-vision/detecting-aruco-markers-with-opencv-and-python-1/
+- Pin Layout of DevKitC1: ![devkit](imgs/03-04-26_devkit.png)
+
+# 2026-03-05: DevBoard PCB Design + Breadboard Demo Work
+I'm taking over work for the PCB so that it can get submitted in time before the round two orders close. Problems:
+- Devkit can only exclusively be powered from the micro-b port, 3.3V via GPIO, or 5V via GPIO. This is a little problematic depending if we wanted this version of the PCB to be usable for the final version of our robot because all power would have to come externally from the battery... so trying to troubleshoot this was tricky.
+- Removed requirement for accepting external power... It's just a breakout board specifically for our devkit now just so we can get our PCB in and ordered sooner rather than later.
+
+Breadboard Demo Work: Worked on the computer vision code for getting ArUco tag detection fully functional, code was mostly trivial as dictionary is build into OpenCV and isn't computationally intense for most computers to accomplish. Camera feed was set up with a python Flask server, and pi was configured to broadcast its own AP for us to connect to the car wirelessly. Once computer vision was confirmed to be functional, UART communication was tested between the ESP32 and the Raspberry Pi, which was mostly trivial to get working as well as long as a common baud rate was set between the two devices.
+
+Code upload test to ensure PlatformIO setup was working correctly:
+![basicWork](imgs/03-05-26_basicwork.png)
+
+UART Test:
+![uart](imgs/03-05-26_uart.png)
+
+Flask Server Test:
+![flask](imgs/03-05-26_flask.png)
+
+Computer Vision Test with ArUco Tag:
+![alt text](imgs/03-05-26_cv.png)
+
+As this is already a decent portion of the work required for the computer vision / RPi side of things, all that was left was basic motor controls on the ESP32 side so I left that for my teammates to work on. UART will send a bounding box of where the tag is located in the camera frame and I'll leave it for my teammates to parse later.
+
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
 - Use two flywheels for holonomic robot control
