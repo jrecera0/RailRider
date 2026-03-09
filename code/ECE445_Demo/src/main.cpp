@@ -22,7 +22,7 @@
 HardwareSerial SerialPort(2);  // UART2
 #define RX_PIN  18
 #define TX_PIN  17
-#define PI_BAUD 9600
+#define PI_BAUD 115200
 
 // ─── Motor A (Left) ────────────────────────────────────────────
 #define IN1 4
