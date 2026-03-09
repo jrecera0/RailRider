@@ -333,6 +333,9 @@ Important links (already in previous entries):
 I'm taking over work for the PCB so that it can get submitted in time before the round two orders close. Problems:
 - Devkit can only exclusively be powered from the micro-b port, 3.3V via GPIO, or 5V via GPIO. This is a little problematic depending if we wanted this version of the PCB to be usable for the final version of our robot because all power would have to come externally from the battery... so trying to troubleshoot this was tricky.
 - Removed requirement for accepting external power... It's just a breakout board specifically for our devkit now just so we can get our PCB in and ordered sooner rather than later.
+- PCB Images:
+![schem](imgs/03-05-26_pcbsch.png)
+![layout](imgs/03-05-26_pcblay.png)
 
 Breadboard Demo Work: Worked on the computer vision code for getting ArUco tag detection fully functional, code was mostly trivial as dictionary is build into OpenCV and isn't computationally intense for most computers to accomplish. Camera feed was set up with a python Flask server, and pi was configured to broadcast its own AP for us to connect to the car wirelessly. Once computer vision was confirmed to be functional, UART communication was tested between the ESP32 and the Raspberry Pi, which was mostly trivial to get working as well as long as a common baud rate was set between the two devices.
 
@@ -349,6 +352,24 @@ Computer Vision Test with ArUco Tag:
 ![alt text](imgs/03-05-26_cv.png)
 
 As this is already a decent portion of the work required for the computer vision / RPi side of things, all that was left was basic motor controls on the ESP32 side so I left that for my teammates to work on. UART will send a bounding box of where the tag is located in the camera frame and I'll leave it for my teammates to parse later.
+
+Potential issues:
+- Camera kept focusing and defocusing
+- The vibrations from the car seem to make tag detection much more unreliable at distance, only when the car is close to the tag does it reliably pick it up with OpenCV.
+- General packaging of everything is... a little loose but held together enough to work for a demo.
+
+# 2026-03-08: Breadboard demo supervision + supplies
+Dropped off a power bank and tape for teammates in the lab for teammates to use for putting together the demo. Same issues still arose for detection not being the most reliable... troubleshooting process included:
+- Dropping resolution of camera
+- Lighting up the tag more
+- Stabilizing the camera (although that was hard to do because the car itself was very rattly)
+- Increasing the shutter speed of the camera
+
+Unfortunately after sending said feedback to my team it doesn't seem it helped much, and I do think it's just because the car shakes so much. Either way it still appears to be working well as a proof of concept.
+
+Sceenshot of video showing car driving towards tag: ![aaa](imgs/03-08-26_bbdemo.png)
+
+# 2026-03-09: Potential Design Pivot
 
 # 2026-03-15: Design Overhaul
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
