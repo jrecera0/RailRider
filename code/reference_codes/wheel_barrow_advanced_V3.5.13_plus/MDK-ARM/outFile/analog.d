@@ -1,0 +1,32 @@
+.\outfile\analog.o: ..\Hardwares\analog\analog.c
+.\outfile\analog.o: ..\Hardwares\analog\analog.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
+.\outfile\analog.o: ../Core/Inc/stm32f1xx_hal_conf.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h
+.\outfile\analog.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f1xx.h
+.\outfile\analog.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h
+.\outfile\analog.o: ../Drivers/CMSIS/Include/core_cm3.h
+.\outfile\analog.o: D:\Program Files (x86)\MDK525\ARM\ARMCC\Bin\..\include\stdint.h
+.\outfile\analog.o: ../Drivers/CMSIS/Include/cmsis_version.h
+.\outfile\analog.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
+.\outfile\analog.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
+.\outfile\analog.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/system_stm32f1xx.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
+.\outfile\analog.o: D:\Program Files (x86)\MDK525\ARM\ARMCC\Bin\..\include\stddef.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc_ex.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio_ex.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_exti.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma_ex.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_cortex.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_adc.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_adc_ex.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_pwr.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
+.\outfile\analog.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h

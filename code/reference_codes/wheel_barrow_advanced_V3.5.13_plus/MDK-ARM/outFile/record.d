@@ -1,0 +1,34 @@
+.\outfile\record.o: ..\Hardwares\FLASH\record.c
+.\outfile\record.o: ..\Hardwares\FLASH\record.h
+.\outfile\record.o: D:\Program Files (x86)\MDK525\ARM\ARMCC\Bin\..\include\stdint.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
+.\outfile\record.o: ../Core/Inc/stm32f1xx_hal_conf.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h
+.\outfile\record.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f1xx.h
+.\outfile\record.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h
+.\outfile\record.o: ../Drivers/CMSIS/Include/core_cm3.h
+.\outfile\record.o: ../Drivers/CMSIS/Include/cmsis_version.h
+.\outfile\record.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
+.\outfile\record.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
+.\outfile\record.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/system_stm32f1xx.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
+.\outfile\record.o: D:\Program Files (x86)\MDK525\ARM\ARMCC\Bin\..\include\stddef.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc_ex.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio_ex.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_exti.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma_ex.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_cortex.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_adc.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_adc_ex.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_pwr.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
+.\outfile\record.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
+.\outfile\record.o: ..\Hardwares\FLASH\flash.h
+.\outfile\record.o: ..\Hardwares\PID\pid.h
