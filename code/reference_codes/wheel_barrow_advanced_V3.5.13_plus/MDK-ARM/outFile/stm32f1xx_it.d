@@ -1,0 +1,50 @@
+.\outfile\stm32f1xx_it.o: ../Core/Src/stm32f1xx_it.c
+.\outfile\stm32f1xx_it.o: ../Core/Inc/main.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
+.\outfile\stm32f1xx_it.o: ../Core/Inc/stm32f1xx_hal_conf.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h
+.\outfile\stm32f1xx_it.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f1xx.h
+.\outfile\stm32f1xx_it.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h
+.\outfile\stm32f1xx_it.o: ../Drivers/CMSIS/Include/core_cm3.h
+.\outfile\stm32f1xx_it.o: D:\Program Files (x86)\MDK525\ARM\ARMCC\Bin\..\include\stdint.h
+.\outfile\stm32f1xx_it.o: ../Drivers/CMSIS/Include/cmsis_version.h
+.\outfile\stm32f1xx_it.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
+.\outfile\stm32f1xx_it.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
+.\outfile\stm32f1xx_it.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/system_stm32f1xx.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
+.\outfile\stm32f1xx_it.o: D:\Program Files (x86)\MDK525\ARM\ARMCC\Bin\..\include\stddef.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc_ex.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio_ex.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_exti.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma_ex.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_cortex.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_adc.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_adc_ex.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_pwr.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
+.\outfile\stm32f1xx_it.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
+.\outfile\stm32f1xx_it.o: ../Core/Inc/stm32f1xx_it.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
+.\outfile\stm32f1xx_it.o: ../Core/Inc/FreeRTOSConfig.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3/portmacro.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
+.\outfile\stm32f1xx_it.o: ..\Hardwares\queue_msg\queue_msg.h
+.\outfile\stm32f1xx_it.o: D:\Program Files (x86)\MDK525\ARM\ARMCC\Bin\..\include\string.h
+.\outfile\stm32f1xx_it.o: D:\Program Files (x86)\MDK525\ARM\ARMCC\Bin\..\include\stdio.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
+.\outfile\stm32f1xx_it.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
