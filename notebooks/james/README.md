@@ -337,6 +337,28 @@ I'm taking over work for the PCB so that it can get submitted in time before the
 ![schem](imgs/03-05-26_pcbsch.png)
 ![layout](imgs/03-05-26_pcblay.png)
 
+Additional PCB Board Notes taken:
+## PCB Design
+Need to be mindful of:
+- Bootstrapping Pins:
+    - GPIO0 - Controls boot mode after the reset button is released. By default GPIO0 is HELD WEAKLY HIGH and has a logical value of 1, unless a pull-up resistor is used.
+    - GPIO46 - By default is HELD LOW. Also used to control the boot mode after the reset button is released. By default, it is allowed to hold any value on boot UNLESS GPIO0 is ALSO HELD LOW. Then GPIO46 should NOT BE HELD LOW AS WELL UNLESS we want to boot in an alternative mode.
+    - GPIO45 - Responsible for controlling SPI voltage - by default is HELD LOW on boot, NEEDS to be kept at 0 at boot so SPI functions at 3.3V (see page 15 on WROOM docs)
+    - GPIO3 - Selects JTAG signal source… By default it has a FLOATING VALUE (could be bad if we need it to be held low or high to a connected component, or we just don’t use this pin period). In terms of JTAG - by default it is ignored with the default EFUSE values on the board.
+    - GPIO35, GPIO36, GPIO37 - Unusable on the dev-kit because they’re connected to PSRAM… Not really bad in terms of needing to hold to a specific value on boot, I just don’t think we can use them at least with our devkit.
+
+Specific Interfaces needed:
+- 1x SPI: To communicate with the IMU
+- 1x UART: To communicate with the Raspberry Pi
+- 4x GPIO for ISR: 4 GPIO pins capable of system interrupts; these are used for detecting the rising and falling edges of the encoders on each of the motors
+- 2x PWM: Each PWM signal control the output current/power fed to the motors at the motor controller
+- 4x GPIO: 4 GPIO pins capable of just basic digital HIGH/LOW output in order to control the direction in which the motors should be spinning.
+    - The 2X PWM and 4X GPIO should be grouped together for the motor driver
+- 1x ADC Pin: One pin capable of reading a floating voltage from a resistor divider circuit to roughly measure the current charge of our battery.
+
+Might need some additional breakout for distributing the 3.3V and 5V to all of our different sensors?
+
+
 Breadboard Demo Work: Worked on the computer vision code for getting ArUco tag detection fully functional, code was mostly trivial as dictionary is build into OpenCV and isn't computationally intense for most computers to accomplish. Camera feed was set up with a python Flask server, and pi was configured to broadcast its own AP for us to connect to the car wirelessly. Once computer vision was confirmed to be functional, UART communication was tested between the ESP32 and the Raspberry Pi, which was mostly trivial to get working as well as long as a common baud rate was set between the two devices.
 
 Code upload test to ensure PlatformIO setup was working correctly:
@@ -370,8 +392,13 @@ Unfortunately after sending said feedback to my team it doesn't seem it helped m
 Sceenshot of video showing car driving towards tag: ![aaa](imgs/03-08-26_bbdemo.png)
 
 # 2026-03-09: Potential Design Pivot
+Joshua sent some videos of some alternative unicycle robot designs that other people have worked on before as inspiration for our own design, since there's some uncertainty with the feasability of our robot... Seems promising. Links:
+- https://b23.tv/05AZ1Zu
+- https://b23.tv/f1pti6o
 
-# 2026-03-15: Design Overhaul
+These kits are actually openly sold on Aliexpress and at the very least... it looks like we could potentially reverse engineer some of the parts that they've used and use it as inspiration for our own design? Will need to look into later when I have more time but overall, seems like something that has a lot of promise to shrink down the overall package of our robot design, while addressing a lot of the issues we were looking at before with holonomic drive not being possible, as well as the drive wheel having the wrong footprint. There is also the benefit too that unlike some of the previous robots designs we were looking at before, these have more documentation with a limited BOM of parts they used, as well as papers on how specifically they designed the control loop for their specific system.
+
+# 2026-03-15: Design Overhaul, move to RailRider V2
 After receiving some feedback from Professor Kim, we realized a design overhaul would be needed. Two main notes were given:
 - Use two flywheels for holonomic robot control
 - Use a rounded wheel so that the unicycle robot is capable of tilting left and right, enabling the ability to turn
@@ -407,8 +434,21 @@ Idea: what if we used 775 motors for the flywheels specifically? We could curren
 - Q: Can we abuse the LiFePO4 battery we have because I think the BMS is questionable at best and just overdraw current?
 - A: maybe? It would.... be very, iffy and potentially unsafe
 
-# 2026-03-17: Pin Layout Decisions
-## Subsystems
+I'm also generally worried about time, since we need to order parts and get moving and settled with a final design. The fact that things are up in the air is a little scary but if we can settle on something that would greatly benefit us all. Will discuss more with Joshua about specific design decisions we want to make for our robot.
+
+# 2026-03-17: Pin Layout Decisions + BOM Overview
+Joshua did some work trying to put together the new design with parts and subsystems, and we needed to verify the shipping time and functionality of each individual component. However, most of them seem sound. Selected parts include: 
+- Nidec 24H Motor: Has some missing documentation but are cheap, spin up to 3000RPM which should be fast enough for our specific system, and seems to have build in feedback control which should be very helpful for our usecase of being able to determine the speed and state of our system.
+- JGB37-520 Motor: Very reasonable gearmotor at a decent price, provides a lot of torque while not taking up a huge footprint which works out very nicely for our specific usecase. Just need to figure out what gearing to purchase at so that the robot isn't too fast or too slow.
+- 60T:20T GT2 Timing Belts: Gives us an additional 3:1 mechanical advantage for the robot so if motor itself doesn't provide a lot of torque, we'll be able to generate more at a third of the speed.
+
+Full updated BOM is [here](https://docs.google.com/spreadsheets/d/1sFnDso7tgOdbd58a5hjKX7LBYJGWcuUHLRq4kBJvxSA/edit?gid=1628364029#gid=1628364029)
+
+Key benefit of the updated list of parts is that all parts interface with one another a lot more straightforward than the initial GoBILDA design we went with, so there's a lot of promise to this design. Not to mention, the overall packaging can be a lot simpler as well, where the motors take up a lot of the internal volume of the robot. Generally I feel like this is a step in the right direction, we just need to order parts sooner rather than later and start considering how we're going to redesign the pinout for each subsystem since those Nidec motors have a lot of different wires.
+
+Mechanical question, will need to think about this: How in the world did they get the drive wheel to spin with the shaft?
+
+## Pin Layout / Subsystems
 - Drive Wheel
     - One Motor: 1 PWM Signal, 2 DOUT pins to control direction
     - Encoder: Really just hall effect sensors with A/B wires. 2 DIN Pins
@@ -416,7 +456,7 @@ Idea: what if we used 775 motors for the flywheels specifically? We could curren
     - ~~Front Motor: 1 PWM Signal, 2 DOUT pins to control direction~~
     - ~~Back Motor: 1 PWM Signal, 2 DOUT pins to control direction~~
     - ~~Encoder(s): assume each motor has an encoder, 2 DIN Pins each, totaling 4 DIN Pins~~
-    - CHECK PIN-OUT OF THE NEW MOTORS - THEY HAVE SLIGHTLY DIFFERENT WIRING WHICH RESULTS IN DIFFERENT PIN CONFIGURATIONS. However, it is important that the pins connect to MCPWM capable pins since they're attached to specific hardware on the ESP32 to deliver a signal with the right frequency.
+    - CHECK PIN-OUT OF THE NEW MOTORS - THEY HAVE SLIGHTLY DIFFERENT WIRING WHICH RESULTS IN DIFFERENT PIN CONFIGURATIONS. However, it is important that the pins connect to MCPWM capable pins since they're attached to specific hardware on the ESP32 to deliver a signal with the right frequency. See Aliexpress listing for details.
 - Battery
     - 3x ADC pin for VRef from the voltage divider to monitor the voltage of each cell
 - Rasp. Comms
@@ -429,13 +469,32 @@ Idea: what if we used 775 motors for the flywheels specifically? We could curren
     - IMU needs power input and ground
     - Each flywheel motor needs power input and ground
 
-# 2026-03-18: Part Check
-## Drive Wheel
+# 2026-03-18: Part Check + Call with Joshua
+Sanity checked a bunch of parts over VC while I was in Flordia, verified part selection to be parts that we believed would work mostly okay with our design. Fitment checks were done just to sorta sanity check that the shaft diameters matched all of the gears and that the linear rod for the drive shaft would fit all the other components. Generally speaking, napkin math seemed to work out for the drive motor for the torque and general constraints we had from before, so we went ahead and ordered a good number of parts from Aliexpress so they could start shipping sooner rather than later.
+
+Problem: Flywheels seemed to be hard to source and we didn't exactly have any specific math to verify whether or not they would be effective for our final implementation? And Aliexpress being aliexpress there wasn't a lot of information regarding these flywheels. But we went ahead and ordered some that we thought would be viable just because of shipping times.
+
+Drive Wheel Torque Table:
+![torque](imgs/03-18-26_torque.png)
+
+## Drive Wheel Parts
 Parts needed off the top of my head:
 - Primary screw shaft
 - Scooter wheel that will have the bearing be replaced
 - Nuts / shaft collars to hold the wheel in place once the bearing has been replaced with a custom "hub"
 
+## Brainstorming for Battery
 Side Problem: Redesign will change power requirements. And battery will be very heavy potentially forcing a switch to LiPo which is bad.
 - LiPo brainstorming: LiPo is usable, we'll just include 3 more ADC pins to monitor each of the cell voltages for safety, include a panel for general safety to make sure that generally things are safe... We might not have temperature monitoring with the battery but I mean. It should be fine.
 - Charger and battery combo can still sit around $60, so totally affordable.
+- Even if it becomes a new safety concern, tradeoff of lighter overall system is important so I think we will make the pivot to LiPo.
+
+Joshua is taking over the final PCB from this point forward, reference for a standard devkit board will be the easiest starting point for our design since we just mostly need to breakout the GPIO to connect to all our other compoennts. Important URLS:
+- https://documentation.espressif.com/esp32-s3_datasheet_en.html
+- https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf
+- https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf
+- https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf
+- https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#related-documents
+
+Varun is also assigned the code for the most part by this point since I'm handling most of the mechanical design and Joshua is handling PCB / electronics.
+
