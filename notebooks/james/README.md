@@ -498,3 +498,27 @@ Joshua is taking over the final PCB from this point forward, reference for a sta
 
 Varun is also assigned the code for the most part by this point since I'm handling most of the mechanical design and Joshua is handling PCB / electronics.
 
+# 2026-03-19: Updated BOM, more design discussion
+Updated BOM: https://docs.google.com/spreadsheets/d/1sFnDso7tgOdbd58a5hjKX7LBYJGWcuUHLRq4kBJvxSA/edit?gid=1556023638#gid=1556023638
+
+More discussion between myself and Joshua is done regarding the flywheel as sourcing one is tricky and we don't know if it'll be underspecced... we decided that talking to the machine shop would be best and that we will order as many of the other Aliexpress parts as we can. I also sanity checked the LiPo switch with him and Joshua is okay with the power system overhaul so it's mostly a matter of finalizing parts and getting them shipped ASAP.
+
+# 2026-03-20: Finalizing Parts + Calculating Robot Constraints
+Fun fact, SlimeVR trackers are a good resource for finding gyroscopes that are very performant and don't drift over an extended period of time. Currently the IMU of choice would've been a sensor that costs around $30, but that was also known to drift and have some generally slow performance. However, after looking more into the IMUs used for VR FBT, We started to consider:
+- ICM-45686
+- LSM6DSV
+- LSD6DSR
+- LSD6DSO
+Technically the MPU6050s we had were perfectly workable but are known to return bad data that would have to be filtered, so pivoting to a IMU that doesn't drift over time and that returns good data was a priority.
+
+New theoretical constraints for robot:
+- 1.5kg mass (closer to 1kg if possible)
+- Height: ~125mm
+- Napkin math (see equations from earlier entries) says ~0.16Nm for the drive wheel torque when offset by $\pm 10 \degree$ in either direction so... in theory, this should be more than feasible.
+    - Stall torque of motor is 2.6kg*Nm = 0.25Nm.
+    - Belt drive gives 3x mechanical advantage which means we're closer to an output of ~0.75Nm. So we're clear.
+
+Rough CAD Layout:
+![aa](imgs/03-20-26_cadv2.png)
+
+This will be the rough placement of each of the motors to make the most of the space of the robot, with all electronics going on top. CAD will be iterated upon the next few days.
