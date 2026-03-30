@@ -522,3 +522,41 @@ Rough CAD Layout:
 ![aa](imgs/03-20-26_cadv2.png)
 
 This will be the rough placement of each of the motors to make the most of the space of the robot, with all electronics going on top. CAD will be iterated upon the next few days.
+
+Public CAD: https://a360.co/3PoHnrV
+
+# 2026-03-25: Team Organization
+Since the final final design is only coming together now and there's less than a month to get everything done, an annoucement is sent to all members giving final specific assignments as to who is doing what for the coming weeks. In short, roles are:
+- **Joshua**: PCB / Electronics / Wiring
+- **Varun**: Software / Code
+- **James**: Mechnical / Everything Else
+
+The following announcement was sent out:
+![efkwjef](imgs/03-25-26_ann1.png)
+![alt wefuihwef](imgs/03-25-26_ann2.png)
+
+As robot tuning and troubleshooting oftentimes comes with... a lot of integration issues, keeping things organized especially as parts come in and keeping a streamlined workflow for testing and debugging is imparative, especially when under a time constraint. So the more organized things are and the more team members come in to do their assigned work, the higher the likelihood of success in getting the robot working.
+
+# 2026-03-26: Part Ordering
+Not all required parts were ordered over Spring Break so the remaining ones are ordered out of pocket for quicker shipping, as well as from the CFOP for components where we could afford to wait a bit for parts to arrive.
+![ammmamaozon](imgs/03-26-26_amzn.png)
+
+# 2026-03-27: Online Meeting
+Touched base with members to ensure everyone was on the same page with deliverables for the next coming weeks and tasks that we had to get done for the robot. Made sure members were able to ask any clarifying questions on the new trapezoidal design.
+
+# 2026-03-28: V2 CAD Completion
+CAD was being worked on throughout the course of the week and at this point, was finally finshed and ready for printing. Parts also arrived so mechanical assembly would be able to begin soon in order to allow for testing to take place in the next coming days. 3D Printing begins on my personal printer and is expected to finish printing by Sunday or Monday.
+
+CAD and slicing:
+![wewef](imgs/03-28-26_cadfront.png)
+![erafiu9h](imgs/03-28-26_cadback.png)
+![awefawyuefhuiawergu9ihawef](imgs/03-28-26_internal.png)
+![ergiujhwey](imgs/03-28-26_slicer.png)
+
+Rough electronics layout was done as well, and a basic flat top was chosen mostly just to make manufacturing as easy as possible. Usually boards and 3D parts have to get reiterated on more than once so just having a simple flat board made this easy to reprint and replace if needed.
+![awiejhuf](imgs/03-28-26_top.png)
+
+# 2026-03-29: Parts Printed!
+The parts were printed :)
+![parts](image-1.png)
+
