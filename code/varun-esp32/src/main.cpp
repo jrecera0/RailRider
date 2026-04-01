@@ -144,6 +144,7 @@ void selfTest() {
 
 void setup() {
     Serial.begin(115200);
+    delay(3000);
     delay(1000);
 
     // Motor pins

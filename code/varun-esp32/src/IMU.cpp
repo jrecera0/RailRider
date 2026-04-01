@@ -1,30 +1,29 @@
 #include "IMU.h"
-#include <SPI.h>
 
 bool IMU::begin() {
-    SPI.begin(IMU_SCK, IMU_MISO, IMU_MOSI, IMU_CS);
-    _icm.begin(IMU_CS, SPI, IMU_SPI_FREQ);
+    Wire.begin(IMU_SDA, IMU_SCL);
+    _mpu.initialize();
 
-    if (_icm.status != ICM_20948_Stat_Ok) {
-        Serial.printf("[IMU] Init failed — status %d. Check SPI wiring.\n", _icm.status);
-        Serial.println("[IMU]   CS   → GPIO " + String(IMU_CS));
-        Serial.println("[IMU]   SCK  → GPIO " + String(IMU_SCK));
-        Serial.println("[IMU]   MOSI → GPIO " + String(IMU_MOSI));
-        Serial.println("[IMU]   MISO → GPIO " + String(IMU_MISO));
+    if (!_mpu.testConnection()) {
+        Serial.println("[IMU] MPU-6050 not found!");
+        Serial.println("[IMU]   Check: SDA → GPIO13, SCL → GPIO14");
+        Serial.println("[IMU]   Check: VCC → 3.3V, GND → GND");
+        Serial.println("[IMU]   Check: AD0 pin is LOW (address 0x68)");
         _connected = false;
         return false;
     }
 
-    // Set gyro full scale ±500 dps and accel ±4g
-    _icm.setFullScaleRangeGyro(dps500);
-    _icm.setFullScaleRangeAccel(gpm4);
+    // Set gyro range ±500 °/s and accel range ±4g
+    _mpu.setFullScaleGyroRange(MPU6050_GYRO_FS_500);
+    _mpu.setFullScaleAccelRange(MPU6050_ACCEL_FS_4);
 
-    // Set sample rate divisor (0 = max rate ~1.1kHz, higher = slower)
-    _icm.setDLPFcfgGyro(ICM_20948_GYRO_CONFIG_1, ICM_20948_DLPF_CFG_BYPASS);
+    // Set DLPF to 42Hz — filters vibration noise from motors
+    _mpu.setDLPFMode(MPU6050_DLPF_BW_42);
 
     _lastUs    = micros();
     _connected = true;
-    Serial.println("[IMU] ICM-20948 connected via SPI.");
+    Serial.println("[IMU] MPU-6050 connected via I2C.");
+    Serial.printf("[IMU]   SDA → GPIO%d, SCL → GPIO%d\n", IMU_SDA, IMU_SCL);
     return true;
 }
 
@@ -34,50 +33,48 @@ IMU::Data IMU::read() {
 
     if (!_connected) return out;
 
-    if (_icm.dataReady()) {
-        _icm.getAGMT();
-    } else {
-        return out;
-    }
+    // Read raw values
+    int16_t ax, ay, az, gx, gy, gz;
+    _mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
 
-    // Raw gyro in °/s
-    float gx = _icm.gyrX();
-    float gy = _icm.gyrY();
-    float gz = _icm.gyrZ();
+    // Convert to physical units
+    // Accel: ±4g range → 8192 LSB/g
+    float accX = ax / 8192.0f;
+    float accY = ay / 8192.0f;
+    float accZ = az / 8192.0f;
 
-    // Raw accel in g
-    float ax = _icm.accX();
-    float ay = _icm.accY();
-    float az = _icm.accZ();
+    // Gyro: ±500 dps range → 65.5 LSB/°/s
+    float rawGx = gx / 65.5f;
+    float rawGy = gy / 65.5f;
+    float rawGz = gz / 65.5f;
+
+    // Low-pass filter on gyro to reduce motor vibration noise
+    _filtGx = GYRO_LP * _filtGx + (1.0f - GYRO_LP) * rawGx;
+    _filtGy = GYRO_LP * _filtGy + (1.0f - GYRO_LP) * rawGy;
+    _filtGz = GYRO_LP * _filtGz + (1.0f - GYRO_LP) * rawGz;
 
     // Time delta
     unsigned long nowUs = micros();
-    float dt = (nowUs - _lastUs) / 1e6f;
+    float dt = (_lastUs == 0) ? 0.01f : (nowUs - _lastUs) / 1e6f;
     _lastUs  = nowUs;
+    dt = constrain(dt, 0.001f, 0.1f);
 
-    if (dt <= 0.0f || dt > 0.5f) {
-        // Skip bad dt (first call or stall)
-        out.gx = gx; out.gy = gy; out.gz = gz;
-        out.valid = true;
-        return out;
-    }
+    // ── Complementary filter ──────────────────────────────────
+    // Accel gives absolute roll/pitch (noisy, drift-free)
+    float accelRoll  =  atan2f(accY, accZ) * RAD_TO_DEG;
+    float accelPitch = -atan2f(accX, sqrtf(accY*accY + accZ*accZ)) * RAD_TO_DEG;
 
-    // ── Complementary filter ───────────────────────────────────
-    // Accelerometer angle estimates (noisy but drift-free)
-    float accelRoll  =  atan2f(ay, az) * RAD_TO_DEG;
-    float accelPitch = -atan2f(ax, sqrtf(ay*ay + az*az)) * RAD_TO_DEG;
-
-    // Fuse: gyro integration (fast) + accel correction (slow)
-    _roll  = ALPHA * (_roll  + gx * dt) + (1.0f - ALPHA) * accelRoll;
-    _pitch = ALPHA * (_pitch + gy * dt) + (1.0f - ALPHA) * accelPitch;
-    _yaw  += gz * dt;   // yaw has no absolute reference — gyro-only
+    // Fuse gyro (fast) with accel (slow drift correction)
+    _roll  = ALPHA * (_roll  + _filtGx * dt) + (1.0f - ALPHA) * accelRoll;
+    _pitch = ALPHA * (_pitch + _filtGy * dt) + (1.0f - ALPHA) * accelPitch;
+    _yaw  += _filtGz * dt;   // gyro only — no absolute reference
 
     out.roll  = _roll;
     out.pitch = _pitch;
     out.yaw   = _yaw;
-    out.gx    = gx;
-    out.gy    = gy;
-    out.gz    = gz;
+    out.gx    = _filtGx;
+    out.gy    = _filtGy;
+    out.gz    = _filtGz;
     out.valid = true;
     return out;
 }
