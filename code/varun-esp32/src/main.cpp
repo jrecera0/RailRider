@@ -3,55 +3,79 @@
 #include "Encoder.h"
 #include "PID.h"
 #include "Comms.h"
+#include <Nidec_24H_motor_control.h>
 
-// ─── Motor output pins ─────────────────────────────────────────
-// Nidec 24H flywheel motors — single PWM pin each
-// These accept 1–5 kHz PWM, duty cycle controls speed
-#define MOTOR_FL_PWM  4    // Flywheel L
-#define MOTOR_FR_PWM  5    // Flywheel R
+// ─── Nidec flywheel pins (3 pins each) ────────────────────────
+#define MOTOR_FL_BRAKE  6
+#define MOTOR_FL_PWM    4
+#define MOTOR_FL_DIR    5
 
-// JGB37-520 drive wheel — via L298N H-bridge
-#define MOTOR_DW_IN1  6
-#define MOTOR_DW_IN2  7
-#define MOTOR_DW_ENA  8    // PWM enable
+#define MOTOR_FR_BRAKE  9
+#define MOTOR_FR_PWM    7
+#define MOTOR_FR_DIR    8
 
-// ─── PWM channels ─────────────────────────────────────────────
-#define PWM_CH_FL  0
-#define PWM_CH_FR  1
-#define PWM_CH_DW  2
-#define PWM_FREQ_NIDEC  3000   // Hz — Nidec 24H recommended range 1–5kHz
-#define PWM_FREQ_DC     1000   // Hz — JGB37-520
-#define PWM_RES         8      // 8-bit → 0–255
+// ─── JGB37-520 drive wheel via L298N ──────────────────────────
+#define MOTOR_DW_IN1   15
+#define MOTOR_DW_IN2   16
+#define MOTOR_DW_ENA   21
 
-// ─── PID instances ─────────────────────────────────────────────
-//                          kP    kI      kD    outMin  outMax
-PIDController pidRoll  (1.0f, 0.01f, 0.10f, -255,   255);
-PIDController pidYaw   (0.8f, 0.005f,0.05f, -255,   255);
-PIDController pidDrive (1.2f, 0.02f, 0.15f, -255,   255);
+// ─── Nidec config ─────────────────────────────────────────────
+// Library uses 16-bit PWM at 20kHz fixed frequency
+// Max value of 400 gives full speed — do NOT exceed this
+#define NIDEC_MAX  400
 
-// ─── Subsystem objects ─────────────────────────────────────────
+// ─── Drive wheel PWM ──────────────────────────────────────────
+#define PWM_CH_DW   0
+#define PWM_FREQ_DW 1000
+#define PWM_RES     8
+
+// ─── PID instances ────────────────────────────────────────────
+//                          kP     kI      kD     outMin      outMax
+PIDController pidRoll  (1.0f, 0.01f,  0.10f, -NIDEC_MAX,  NIDEC_MAX);
+PIDController pidYaw   (0.8f, 0.005f, 0.05f, -NIDEC_MAX,  NIDEC_MAX);
+PIDController pidDrive (1.2f, 0.02f,  0.15f, -255,         255);
+
+// ─── Subsystem objects ────────────────────────────────────────
 IMU      imu;
 Encoders encoders;
 Comms    comms;
 
-// ─── Runtime state ─────────────────────────────────────────────
-float driveVx = 0.0f;   // from Pi WASD: forward/back
-float driveVz = 0.0f;   // from Pi WASD: turn
+// ─── Nidec motor objects ──────────────────────────────────────
+NidecMotor flywheelL(MOTOR_FL_BRAKE, MOTOR_FL_PWM, MOTOR_FL_DIR, NIDEC_MAX);
+NidecMotor flywheelR(MOTOR_FR_BRAKE, MOTOR_FR_PWM, MOTOR_FR_DIR, NIDEC_MAX);
+
+// ─── Runtime state ────────────────────────────────────────────
+float driveVx = 0.0f;
+float driveVz = 0.0f;
+
+// ─── Slew limiter state ───────────────────────────────────────
+// Ramp speed slowly to avoid Nidec instability on step changes
+int currentFL = 0;
+int currentFR = 0;
+#define SLEW_RATE 10   // max change per loop — keep low for Nidec
 
 // ═══════════════════════════════════════════════════════════════
-// MOTOR OUTPUT HELPERS
+// MOTOR HELPERS
 // ═══════════════════════════════════════════════════════════════
 
-// Nidec 24H: duty 0 = full speed, 255 = stop (active-low PWM)
-// If your unit runs opposite, swap the mapping below
 void setFlywheelL(int speed) {
-    speed = constrain(abs(speed), 0, 255);
-    ledcWrite(PWM_CH_FL, 255 - speed);   // invert for active-low
+    speed = constrain(speed, -NIDEC_MAX, NIDEC_MAX);
+    if (speed == 0)
+        flywheelL.motorControl(0, NidecMotor::STOP);
+    else if (speed > 0)
+        flywheelL.motorControl(speed, NidecMotor::FORWARD);
+    else
+        flywheelL.motorControl(-speed, NidecMotor::BACKWARD);
 }
 
 void setFlywheelR(int speed) {
-    speed = constrain(abs(speed), 0, 255);
-    ledcWrite(PWM_CH_FR, 255 - speed);
+    speed = constrain(speed, -NIDEC_MAX, NIDEC_MAX);
+    if (speed == 0)
+        flywheelR.motorControl(0, NidecMotor::STOP);
+    else if (speed > 0)
+        flywheelR.motorControl(speed, NidecMotor::FORWARD);
+    else
+        flywheelR.motorControl(-speed, NidecMotor::BACKWARD);
 }
 
 void setDriveWheel(int speed) {
@@ -62,11 +86,13 @@ void setDriveWheel(int speed) {
 }
 
 void stopAll() {
-    ledcWrite(PWM_CH_FL, 255);   // Nidec stop = full duty (active-low)
-    ledcWrite(PWM_CH_FR, 255);
+    flywheelL.motorControl(0, NidecMotor::STOP);
+    flywheelR.motorControl(0, NidecMotor::STOP);
     digitalWrite(MOTOR_DW_IN1, LOW);
     digitalWrite(MOTOR_DW_IN2, LOW);
     ledcWrite(PWM_CH_DW, 0);
+    currentFL = 0;
+    currentFR = 0;
     pidRoll.reset();
     pidYaw.reset();
     pidDrive.reset();
@@ -81,11 +107,10 @@ void selfTest() {
     Serial.println("║     RailRider v2 — Self-Test         ║");
     Serial.println("╚══════════════════════════════════════╝\n");
 
-    // ── IMU ──
+    // ── IMU ──────────────────────────────────────────────────
     Serial.println("[TEST] IMU...");
     if (imu.isConnected()) {
-        Serial.println("[TEST]   PASS — ICM-20948 connected.");
-        // Print 5 readings
+        Serial.println("[TEST]   PASS — MPU-6050 connected.");
         for (int i = 0; i < 5; i++) {
             auto d = imu.read();
             if (d.valid)
@@ -94,18 +119,21 @@ void selfTest() {
             delay(100);
         }
     } else {
-        Serial.println("[TEST]   FAIL — IMU not found. Check SPI wiring.");
+        Serial.println("[TEST]   FAIL — MPU-6050 not found. Check I2C wiring.");
     }
 
-    // ── Encoders ──
-    Serial.println("[TEST] Encoders — spin motors briefly and check counts...");
+    // ── Encoders ─────────────────────────────────────────────
+    Serial.println("[TEST] Encoders — spinning motors briefly...");
     long fl0 = encoders.getFlywheelL_Count();
     long fr0 = encoders.getFlywheelR_Count();
     long dw0 = encoders.getDriveWheel_Count();
 
-    // Brief motor pulse
-    setFlywheelL(120);
-    setFlywheelR(120);
+    // Ramp up slowly — Nidec is unstable on step changes
+    for (int i = 0; i <= 150; i += 5) {
+        setFlywheelL(i);
+        setFlywheelR(i);
+        delay(20);
+    }
     setDriveWheel(120);
     delay(600);
     stopAll();
@@ -116,11 +144,11 @@ void selfTest() {
     long dfr = encoders.getFlywheelR_Count() - fr0;
     long ddw = encoders.getDriveWheel_Count() - dw0;
 
-    Serial.printf("[TEST]   Flywheel L: %ld counts %s\n", dfl, dfl != 0 ? "✓" : "✗ (check wiring)");
-    Serial.printf("[TEST]   Flywheel R: %ld counts %s\n", dfr, dfr != 0 ? "✓" : "✗ (check wiring)");
+    Serial.printf("[TEST]   Flywheel L : %ld counts %s\n", dfl, dfl != 0 ? "✓" : "✗ (check wiring)");
+    Serial.printf("[TEST]   Flywheel R : %ld counts %s\n", dfr, dfr != 0 ? "✓" : "✗ (check wiring)");
     Serial.printf("[TEST]   Drive wheel: %ld counts %s\n", ddw, ddw != 0 ? "✓" : "✗ (check wiring)");
 
-    // ── UART ──
+    // ── UART ─────────────────────────────────────────────────
     Serial.println("[TEST] UART — waiting 3s for Pi packet...");
     unsigned long t0 = millis();
     bool gotPacket = false;
@@ -145,19 +173,18 @@ void selfTest() {
 void setup() {
     Serial.begin(115200);
     delay(3000);
-    delay(1000);
 
-    // Motor pins
+    // Drive wheel H-bridge pins
     pinMode(MOTOR_DW_IN1, OUTPUT);
     pinMode(MOTOR_DW_IN2, OUTPUT);
 
-    // PWM channels
-    ledcSetup(PWM_CH_FL, PWM_FREQ_NIDEC, PWM_RES);
-    ledcSetup(PWM_CH_FR, PWM_FREQ_NIDEC, PWM_RES);
-    ledcSetup(PWM_CH_DW, PWM_FREQ_DC,    PWM_RES);
-    ledcAttachPin(MOTOR_FL_PWM, PWM_CH_FL);
-    ledcAttachPin(MOTOR_FR_PWM, PWM_CH_FR);
+    // Drive wheel PWM
+    ledcSetup(PWM_CH_DW, PWM_FREQ_DW, PWM_RES);
     ledcAttachPin(MOTOR_DW_ENA, PWM_CH_DW);
+
+    // Nidec motors init (library handles their own PWM setup)
+    flywheelL.begin();
+    flywheelR.begin();
 
     stopAll();
 
@@ -174,13 +201,12 @@ void setup() {
 // ═══════════════════════════════════════════════════════════════
 
 void loop() {
-    // ── 1. Read sensors ────────────────────────────────────────
+    // ── 1. Read sensors ───────────────────────────────────────
     IMU::Data imuData = imu.read();
     encoders.updateAll();
 
-    // ── 2. Handle Pi commands ──────────────────────────────────
+    // ── 2. Handle Pi commands ─────────────────────────────────
     PiCommand cmd = comms.poll();
-
     if (cmd.type == PiCommand::PID_UPDATE) {
         if      (strcmp(cmd.axis, "roll")  == 0) pidRoll.setGains(cmd.kp, cmd.ki, cmd.kd);
         else if (strcmp(cmd.axis, "yaw")   == 0) pidYaw.setGains(cmd.kp, cmd.ki, cmd.kd);
@@ -191,31 +217,31 @@ void loop() {
         driveVz = cmd.vz;
     }
 
-    // ── 3. PID control loops ───────────────────────────────────
+    // ── 3. PID control loops ──────────────────────────────────
     if (imuData.valid) {
 
-        // Roll PID → symmetric flywheel speed (resist tipping)
-        // Setpoint 0 = upright
+        // Roll PID — setpoint 0 = upright
         float rollOut = pidRoll.compute(0.0f, imuData.roll);
 
-        // Yaw PID → differential flywheel speed (turn correction)
-        // When driving, setpoint comes from driveVz
-        float yawSetpoint = driveVz * 90.0f;   // scale to degrees
-        float yawOut      = pidYaw.compute(yawSetpoint, imuData.yaw);
+        // Yaw PID — setpoint from WASD turn input
+        float yawOut = pidYaw.compute(driveVz * 90.0f, imuData.yaw);
 
-        // Drive PID → drive wheel speed
-        // vx from WASD maps to RPM setpoint
-        float driveSetpoint = driveVx * 300.0f;   // scale to RPM
-        float driveOut      = pidDrive.compute(driveSetpoint,
-                                               encoders.getDriveWheel_RPM());
+        // Drive PID — setpoint from WASD forward input
+        float driveOut = pidDrive.compute(
+            driveVx * 300.0f,
+            encoders.getDriveWheel_RPM()
+        );
 
-        // ── 4. Mix outputs to motors ───────────────────────────
-        // Flywheels: roll correction ± yaw differential
-        int flSpeed = (int)constrain(rollOut - yawOut, -255, 255);
-        int frSpeed = (int)constrain(rollOut + yawOut, -255, 255);
+        // ── 4. Mix and slew-limit flywheel outputs ────────────
+        int targetFL = (int)constrain(rollOut - yawOut, -NIDEC_MAX, NIDEC_MAX);
+        int targetFR = (int)constrain(rollOut + yawOut, -NIDEC_MAX, NIDEC_MAX);
 
-        setFlywheelL(flSpeed);
-        setFlywheelR(frSpeed);
+        // Slew limit — ramp slowly to avoid Nidec step-change instability
+        currentFL += constrain(targetFL - currentFL, -SLEW_RATE, SLEW_RATE);
+        currentFR += constrain(targetFR - currentFR, -SLEW_RATE, SLEW_RATE);
+
+        setFlywheelL(currentFL);
+        setFlywheelR(currentFR);
         setDriveWheel((int)driveOut);
 
         // ── 5. Send telemetry to Pi at 50Hz ───────────────────
@@ -226,19 +252,21 @@ void loop() {
             encoders.getFlywheelR_RPM()
         );
 
-        // ── 6. Debug print at 5Hz ─────────────────────────────
+        // ── 6. Debug at 5Hz ───────────────────────────────────
         static unsigned long lastPrint = 0;
         if (millis() - lastPrint > 200) {
             lastPrint = millis();
             Serial.printf(
                 "[LOOP] roll:%+.1f pitch:%+.1f yaw:%+.1f | "
-                "driveRPM:%.0f flL:%.0f flR:%.0f | "
-                "out: fl:%d fr:%d dw:%d\n",
+                "dRPM:%.0f flL:%.0f flR:%.0f | "
+                "target:(%d,%d) actual:(%d,%d) dw:%d\n",
                 imuData.roll, imuData.pitch, imuData.yaw,
                 encoders.getDriveWheel_RPM(),
                 encoders.getFlywheelL_RPM(),
                 encoders.getFlywheelR_RPM(),
-                flSpeed, frSpeed, (int)driveOut
+                targetFL, targetFR,
+                currentFL, currentFR,
+                (int)driveOut
             );
         }
     }
