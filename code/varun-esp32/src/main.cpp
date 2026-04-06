@@ -3,7 +3,8 @@
 #include "Encoder.h"
 #include "PID.h"
 #include "Comms.h"
-#include <Nidec_24H_motor_control.h>
+// #include <Nidec_24H_motor_control.h>
+#include "NidecMotor.h"
 
 // ─── Nidec flywheel pins (3 pins each) ────────────────────────
 #define MOTOR_FL_BRAKE  6
@@ -83,6 +84,10 @@ void setDriveWheel(int speed) {
     digitalWrite(MOTOR_DW_IN1, speed >= 0 ? LOW  : HIGH);
     digitalWrite(MOTOR_DW_IN2, speed >= 0 ? HIGH : LOW);
     ledcWrite(PWM_CH_DW, abs(speed));
+    Serial.printf("[DW] IN1:%d IN2:%d PWM:%d\n",
+        digitalRead(MOTOR_DW_IN1),
+        digitalRead(MOTOR_DW_IN2),
+        abs(speed));
 }
 
 void stopAll() {
@@ -135,7 +140,7 @@ void selfTest() {
         delay(20);
     }
     setDriveWheel(120);
-    delay(600);
+    delay(3000);
     stopAll();
     delay(200);
 
@@ -166,13 +171,55 @@ void selfTest() {
     Serial.println("\n[TEST] Self-test complete. Entering main loop.\n");
 }
 
+void selfMotorTest() {
+    Serial.println("\n=== MOTOR DIRECTION TEST ===\n");
+
+    // ── Flywheels FORWARD ────────────────────────────────────
+    Serial.println("[TEST] Flywheels FORWARD...");
+    for (int i = 0; i <= 150; i += 5) {
+        setFlywheelL(i);
+        setFlywheelR(i);
+        delay(20);
+    }
+    delay(2000);
+    stopAll();
+    delay(500);
+
+    // ── Flywheels BACKWARD ───────────────────────────────────
+    Serial.println("[TEST] Flywheels BACKWARD...");
+    for (int i = 0; i >= -150; i -= 5) {
+        setFlywheelL(i);
+        setFlywheelR(i);
+        delay(20);
+    }
+    delay(2000);
+    stopAll();
+    delay(500);
+
+    // ── Drive wheel FORWARD ──────────────────────────────────
+    Serial.println("[TEST] Drive wheel FORWARD...");
+    setDriveWheel(150);
+    delay(2000);
+    setDriveWheel(0);
+    delay(500);
+
+    // ── Drive wheel BACKWARD ─────────────────────────────────
+    Serial.println("[TEST] Drive wheel BACKWARD...");
+    setDriveWheel(-150);
+    delay(2000);
+    setDriveWheel(0);
+    delay(500);
+
+    Serial.println("\n=== TEST COMPLETE ===\n");
+}
 // ═══════════════════════════════════════════════════════════════
 // SETUP
 // ═══════════════════════════════════════════════════════════════
 
 void setup() {
     Serial.begin(115200);
-    delay(3000);
+    while (!Serial) delay(10);  // wait for USB CDC to connect
+    delay(500); 
 
     // Drive wheel H-bridge pins
     pinMode(MOTOR_DW_IN1, OUTPUT);
@@ -193,7 +240,8 @@ void setup() {
     encoders.begin();
     comms.begin();
 
-    selfTest();
+    // selfTest();
+    selfMotorTest();
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -201,6 +249,7 @@ void setup() {
 // ═══════════════════════════════════════════════════════════════
 
 void loop() {
+    selfMotorTest();
     // ── 1. Read sensors ───────────────────────────────────────
     IMU::Data imuData = imu.read();
     encoders.updateAll();
