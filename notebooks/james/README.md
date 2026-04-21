@@ -804,3 +804,45 @@ Joshua gets back with revisions to PCB and I provide feedback for any other issu
 
 Updates from Varun are asked but he has not gone to the lab at this point to do any testing for various reasons.
 
+# 2026-04-16: In-Lab Motor testing
+Motors arrive and the faulty motor is replaced my myself in the lab. Replaced motor behaves similarly to the other motor that we can classified as functional. Installation goes smoothly (yay for making a chassis that's easy to assemble and take apart for part replacement).
+
+At this point Varun has yet to come into the Lab to do any work to test and troubleshoot the motors so I decide to go in myself to try and do some behavior observation of the motors and see if any signals can be decoded from the feedback wires. What keeps bothering me with the AliExpress listing is that it does say that there are feedback wires, and looking at the internals of the faulty motor, there is clearly some form of hall effect sensor, and the wires clearly go to some part of the controller built into the motor. Yet it doesn't appear that the wires are usable. So I went ahead and hooked up the Nidec motor to a benchtop supply to see if any specific behavior could be observed while the motor was in operation.
+
+![scope](imgs/04-16-26_oscope.png)
+![wiring](imgs/04-16-26_wiring.png)
+
+Connecting all 4 wires of the feedback lines did not yield any sort of meaningful output readings when changing both the PWM and PFM signals being sent into the motor. The speed at which the motor would spin and operate would change, indicating proper functionality but the feedback lines would not change in a way that indicated that signal was being sent back from the hall effect sensor.
+
+I had thought that potentially since these were 24H motors, that these Nidec motors would behave and be wired similarly to the well documented "close" to equivalent 24H motors here: ![alt text](imgs/04-16-26_nidec.png)
+
+These motors had 8 wires and would have encoder output readings where you could count the edges when the hall effect sensor would be tripped, thus allowing you to be able to determine the speed of the motor. However, our motors had 12 wires with 4 feedback lines that had no signaling which made trying to do any sort of RPM measurement next to impossible. The conclusion after testing was that we weren't able to get any sort of meaningful reading from these lines and the most we'd see would be noise no matter the speed or RPM the motor would be running at, despite having quite accurate control over speed when freely spinning. 
+
+It should be noted that under load I also figured out that the motors don't behave the same when the shafts are completely free. It seems as if the built in motor driver or MCU on the motor expects the shaft to always be freely spinning, and that it has its own built in control loop. When we install the flywheels, the load on the shaft changes and thus trying to spin the motor at a specific speed leads to it either rapidly oscillating back and forth, starting and stalling, or not spinning at the desired speed at all, likely due to the control loop faulting out due to not operating at expected conditions.
+
+Ultimately the lab testing showed that qualitatively, it is not possible to precisely control the motors, and that we are unable to take any sort of reading from the feedback sensor that is built into the motor as well, which seemed to be a bit of an issue for our control loop.
+
+After in-lab testing, I go ahead and do some research on my own and find the following resources of how someone precisely reverse engineered these Nidec motors:
+- https://www.youtube.com/watch?v=kLB62EAp83k
+- https://www.youtube.com/watch?v=TdrySOXRl-Y
+- https://www.instructables.com/Fixing-the-Nidec-24H055M020-Gritters-Achieving-Pre/
+
+In short - the signal coming from the feedback lines are too small and while we could technically try and direct wire one of the wires to the output of the Hall effect sensor, I was on the right track with the feedback lines doing functionally nothing. So we were doomed to essentially have motors with a built in control loop at this point that would be hard to overcome, as well as not have any RPM readings for how fast or slow the motors were spinning.
+
+# 2026-04-17: Team check-in
+Reach out to team for any progress updates for PCB and because Varun said he'd be focusing on motor testing Thursday - Sunday. No response.
+
+# 2026-04-18: Team check-in
+Reach out to team for any progress updates. No response until later that afternoon. Varun goes in that evening to test out code and determines the same thing I had tested on the 16th, motors don't behave as we expect due to some fighting behavior.
+
+# 2026-04-20: PCB Update
+Updates finally sent in regarding the PCB layout from Joshua, after not receiving updates for extended period of time. Board layout looks good and looks like it will fit on the current electronics board layout, work begins to match all components to proper footprints as well as generate all required files to order all parts and boards.
+
+![alt text](imgs/04-20-26_pcb1.png)
+![alt text](imgs/04-20-26_pcb2.png)
+![alt text](imgs/04-20-26_pcb3.png)
+
+Soldering process for how we will put together these boards is clarified as we discussed trying to order these preassembled, but we are required to solder these by hand. Usage of the oven is also briefly explained. 
+
+PCB is ordered sometime between today and the 22th of April.
+
