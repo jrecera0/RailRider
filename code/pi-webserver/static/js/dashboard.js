@@ -73,6 +73,21 @@ socket.on("disconnect", () => {
   document.getElementById("live-badge").style.display = "none";
 });
 
+let dropoffTimer = null;
+socket.on("dropoff_data", (data) => {
+    const panel = document.getElementById("dropoff-alert");
+    if (data.detected) {
+        panel.classList.add("active");
+        panel.textContent = "DROP-OFF DETECTED";
+
+        clearTimeout(dropoffTimer);
+        dropoffTimer = setTimeout(() => {
+            panel.classList.remove("active");
+            panel.textContent = "";
+        }, 1000);
+    }
+});
+
 socket.on("sensor_data", (d) => {
   // Update readouts
   document.getElementById("val-roll").textContent  = d.roll.toFixed(2);
@@ -219,3 +234,34 @@ function sendPID() {
 
 // Load initial sliders
 loadPIDSliders("roll");
+
+socket.on("obstacle_data", (data) => {
+    const panel   = document.getElementById("obstacle-panel");
+    const list    = document.getElementById("obstacle-list");
+    const badge   = document.getElementById("obstacle-badge");
+
+    if (!panel) return;
+
+    const detections = data.detections || [];
+    badge.textContent = detections.length;
+    badge.style.background = detections.length > 0 ? "var(--red)" : "var(--green)";
+
+    if (detections.length === 0) {
+        list.innerHTML = `<div class="obs-empty">No tags detected</div>`;
+        panel.classList.remove("obs-alert");
+        return;
+    }
+
+    panel.classList.add("obs-alert");
+
+    list.innerHTML = detections.map(d => {
+        const colorMap = { CLOSE: "#f43f5e", MEDIUM: "#fbbf24", FAR: "#22d3a0" };
+        const color    = colorMap[d.distance] || "#64748b";
+        return `
+        <div class="obs-row">
+            <span class="obs-id">ID ${d.id}</span>
+            <span class="obs-dist" style="color:${color}">${d.distance}</span>
+            <span class="obs-ratio">${(d.area_ratio * 100).toFixed(1)}%</span>
+        </div>`;
+    }).join("");
+});

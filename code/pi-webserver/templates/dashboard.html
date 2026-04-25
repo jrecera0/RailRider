@@ -485,6 +485,66 @@
       </div>
     </div>
 
+    <div class="panel" id="obstacle-panel" style="background:var(--bg1);padding:20px;">
+      <div class="panel-title">
+        Obstacle Detection
+        <span id="obstacle-badge" style="
+          margin-left:8px;
+          padding:2px 8px;
+          border-radius:10px;
+          font-size:11px;
+          font-family:var(--sans);
+          font-weight:600;
+          background:var(--green);
+          color:var(--bg0);
+        ">0</span>
+      </div>
+
+      <div id="obstacle-list">
+        <div class="obs-empty" style="color:var(--muted);font-size:12px;">
+          No tags detected
+        </div>
+      </div>
+    </div>
+
+    <style>
+    .obs-alert { border-left: 3px solid var(--red); }
+    .obs-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .obs-row:last-child { border-bottom: none; }
+    .obs-id   { color: var(--text); font-weight: 500; }
+    .obs-dist { font-weight: 700; letter-spacing: 0.05em; }
+    .obs-ratio{ color: var(--muted); }
+    </style>
+
+    <!-- DROP-OFF ALERT — add this block -->
+    <div id="dropoff-alert"></div>
+
+    <style>
+      #dropoff-alert {
+        display: none;
+        background: var(--red);
+        color: white;
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-align: center;
+        padding: 14px 20px;
+      }
+      #dropoff-alert.active {
+        display: block;
+        animation: pulse 1s infinite;
+      }
+    </style>
+
     <!-- Drive -->
     <div class="drive-panel">
       <div class="panel-title">Drive Control</div>
@@ -550,5 +610,6 @@
 </div>
 
 <script src="/static/js/dashboard.js"></script>
+<script src="/static/js/obstacle.js"></script>
 </body>
 </html>
