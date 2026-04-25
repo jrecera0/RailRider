@@ -2,4 +2,5 @@ flask>=3.0.0
 flask-socketio>=5.3.6
 pyserial>=3.5
 pillow>=10.0.0
+opencv-contrib-python-headless>=4.8.0
 picamera2>=0.3.12   # comment out if not on Pi
