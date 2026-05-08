@@ -558,5 +558,249 @@ Rough electronics layout was done as well, and a basic flat top was chosen mostl
 
 # 2026-03-29: Parts Printed!
 The parts were printed :)
-![parts](image-1.png)
+![parts](imgs/03-29-26_parts.png)
+
+# 2026-03-31: Code Review + In-Lab Work
+Varun uploads first iteration of code to GitLab repo. Code looks slightly off and I send feedback as it looks like it probably won't work with the hardware due to using the wrong function calls that are ESP32 specific, and the code uploaded seemed to be tailored towards an Arduino-centric architecture. Also the motor control scheme was off as documentation showed that motors are controlled via PFM instead of PWM.
+
+In-Lab work was also done with the entire team, with initial testing happening with motors with the benchtop supplies and Varun working on code even if hardware wasn't fully assembled yet. Meeting was primarily spent discussing next steps and members left early while I stayed behind to assemble the chassis with all parts being test fit together. Assembly was slow as this was the first test-fit with all of the 3D printed parts, and in total there were about 50 M3 heat inserts and screws that had to get put in place, but once assembled all parts fit together nicely and generally speaking, motors and online ordered parts fit nicely with the 3D printed parts.
+
+Wiring for motor testing:
+![woai4jthujifwae](imgs/03-31-26_testing.png)
+
+WIP Mechanical Assmebly:
+![wefwefwef](imgs/03-31-26_wip.png)
+
+Parts that needed to be made / redone in CAD included:
+- Tight drive shaft "bearing" to mount the wheel to the drive shaft
+- A potential tester flywheel in case the filament would be more performant than the wheels that had arrived in the mail
+- Flywheel motor mount needed to be less tight since it was very hard getting the Nidec motors in and out of the prints
+- Mount for the H-Bridge Motor Driver
+- Mount for the Pi Camera
+
+Overall the total weigh in of the robot was 1316g which is well within the bounds of the math we had done for the torque requirements of the drive wheel. This is without the battery so the total weight would likely sit closer to 1.5kg but nonetheless we were well within spec.
+
+Finished mechanical assmebly:
+![warg](imgs/03-31-26_front.png)
+![warg](imgs/03-31-26_back.png)
+![warg](imgs/03-31-26_side.png)
+
+# 2026-04-02: Test fitting new prints
+Flywheels arrive in lab, new parts are printed out to address some of the issues from the 31. Parts are test fitted and confirmed to work with our components, and the Pi Camera and H-Bridge are confirmed to work now with the new specialized parts made for them. Forcing the static PETG collar into the drive wheel proves to be challenging, especially getting it onto the metal shaft but with enough hammering it makes it end and the physical chassis / mechanical design is generally good to go, so code testing can now take place. Some parts need to be reiterated one more time, however - drive wheel adapter to the linear rod could be more refined so a few more model tweaks are made. Varun reschedules meeting to do code work in lab today to tomorrow.
+
+# 2026-04-03: In-Lab code testing
+In lab work is done with Varun to start wiring together the robot on the breadboard and connecting the wires to their assigned GPIO pins within code. Wiring takes a while as we don't know how the pin layouts work with the Nidec motors, and we find the following forum post outlining the pinout of how the flywheel motors should be wired: https://forum.arduino.cc/t/nidec-24h055m020-operation-solved-mostly/1429057. Code has yet to be tested but we're able to at least get it onto the ESP32 to verify it can be programmed, even if motors don't appear to be spinning quite yet. Also, simple power solution has yet to be figured out for the entire robot and the 3.3V + 12V lines have to be supplied separately, making running the robot a bit tedious for testing.
+
+# 2026-04-06: More Lab Testing
+Varun and Joshua were able to go in to start running tests a few days ago on the robot and to double check all the wiring to make sure it's all correct; list of TODOs is made as follows after working with Varun in lab for a bit:
+
+## TO FIX or ADD
+- CAD for motor controller
+- Wire Harness + XT60 Connectors
+- Pi Dashboard (CV (just get camera stream) + Gains update)
+- Pushing ESP32 code from RPi
+- BEFORE focusing too heavily on CV, test that control loop is stable and move in one direction
+- (Low priority: cut the drive shaft)
+
+## Specifics on getting Control Loop Functional
+- Drive Wheel Motor: Needs to work as part of the subtests, NOT just hardwiring to the board
+- Need to check that drive wheel encoders work
+- Connect 3.3V back to motor controller
+- Need to connect back IN1, IN2, ENA back to ESP32 and confirm that drive wheel can be controlled from ESP32
+- Get Battery Set Up
+- Tuning / Tilt Deviation?
+
+- By Friday: Need to have Control Loop WORKING
+- By Saturday: PCB order; preferably earlier in case first PCB doesn't work
+
+At this point code is still being worked on, behavior is still not working as expected since the drive wheel only works when hard wired to power. Flywheels still need some work to get working properly but more troubleshooting will be done in the coming days. They spin up but seem to stutter when trying to get to speed.
+
+For the night, the focus was creating a power harness that would allow for all the power circuitry to be powered all from one XT60 connector, and that would also allow for the battery to finally be connected to the robot as well. The buck converters were installed too after a substantial amount of soldering and then a 5 to 1 y-splitter was made over the course of a few hours until all XT60 were installed correctly.
+
+This too a stupidly long amount of time. The cable is also very cursed. It worked though :)
+
+Soldering process below:
+![alt text](imgs/04-06-26_blackwire.png)
+![alt text](imgs/04-06-26_redwire.png)
+![alt text](imgs/04-06-26_ysplit.png)
+
+A final weigh in was done to ensure that the robot was still roughly within spec in terms of weight so we knew for certain that the drive wheel would be capable of bringing the robot upright without issue:
+
+![alt text](imgs/04-06-26_weigh.png)
+
+# 2026-04-07: Code sanity check + Batteyr Smoke Test
+I went ahead and quickly checked over Varun's code to see why things might not have been running correctly and was quick to identify that the PWM signals were being sent over the wrong pins on the motor driver. PWM signals are supposed to go into the IN1 and IN2 pins on the H-Bridge, not ENA. This was noted and a rough code snippet was sent back:
+
+```c++
+#include <Arduino.h>
+
+// ─── JGB37-520 drive wheel via L298N ──────────────────────────
+#define MOTOR_DW_IN1   15
+#define MOTOR_DW_IN2   16
+#define MOTOR_DW_ENA   21
+
+bool _isInverted = true;
+uint8_t _lpwm = MOTOR_DW_IN1;
+uint8_t _rpwm = MOTOR_DW_IN2;
+
+void setSpeed(float percentage) {
+    // clamp input to [-1.0, 1.0]
+    if (abs(percentage) > 1.0) {
+        percentage = percentage > 1.0 ? 1.0 : -1.0;
+    }
+
+    // Set the duty cycle for the pwm output
+    uint8_t dutyCycle = (uint8_t)constrain(abs(percentage) * 255.0f, 0.0f, 255.0f);
+    
+    if (percentage >= 0.0)  {
+        ledcWrite(_isInverted ? 0 : 1, dutyCycle);
+        ledcWrite(_isInverted ? 1 : 0, 0);
+    } else {
+        ledcWrite(_isInverted ? 1 : 0, dutyCycle);
+        ledcWrite(_isInverted ? 0 : 1, 0);
+    }
+};
+
+void setup() {
+  ledcSetup(0, 1000, 8);
+  ledcSetup(1, 1000, 8);
+  pinMode(MOTOR_DW_IN1, OUTPUT);
+  pinMode(MOTOR_DW_IN2, OUTPUT);
+  pinMode(MOTOR_DW_ENA, OUTPUT);
+  ledcAttachPin(15, 0);
+  ledcAttachPin(16, 1);
+  digitalWrite(MOTOR_DW_ENA, HIGH);
+}
+
+void loop() {
+  setSpeed(1.0);
+  delay(2000);
+  setSpeed(0);
+  delay(2000);
+  setSpeed(-1.0);
+  delay(2000);
+  setSpeed(0);
+  delay(2000);
+}
+```
+Besides this it looks like all the motors can now be spun up or down at this point. It also looks like using the battery works well and that all subsystems are able to operate as expected when being supplied the ~12.6V when fully charged voltage from the battery with no issues. 
+
+Attempt to check in with the PCB progress with Joshua, and was told that it was in the process of being completed.
+
+# 2026-04-08: In-Lab testing
+Went to lab with Varun to test code, determined that one of the motors is completely faulty and did not behave in the same way the other flywheel motor operated. Concluded that replacement motors needed to be ordered ASAP so we could test with known working motors. Next Steps from Varun:
+- Get a new motor - replace the motor (lowest effort but highest time and cost cuz of delivery)
+- Drive both flywheel motors - probe with oscilloscope and understand differences (bw working and not working flywheel)
+- Figure a work around (would require time in the lab experimenting)
+- Verify that the working one is actually working - control loop and wheel speed updates
+
+Varun says he will try to work around the weird control-loop behavior we see with the motors and try to do independent testing in the coming days while I go ahead and order a new motor.
+
+# 2026-04-09: New order motors
+Two new motors ordered, in case another is faulty or fails: ![motor](imgs/04-09-26_motor.png) 
+
+Joshua asks for feedback on specific PCB details, specifically with the stepdown voltage converter and trying to include it on the board. I provide details regarding the current state of how the motors are operating and how the 12V line will need to be tolerant of high current operation since that will be going directly to the motor and motor drivers.
+
+# 2026-04-10: PCB Updates
+PCB is finished by Joshua, I go thorugh it to review any issues with pin mappings and any other glaring issues with where things are layed out.
+
+Schematic Review and images were as follows:
+![alt text](imgs/04-10-26_schema.png)
+![alt text](imgs/04-10-26_schemb.png)
+![alt text](imgs/04-10-26_schemc.png)
+
+## Schematic Review
+Note: I'm referring very heavily to this [datasheet](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf), page 27 (Peripheral Pin Assignment) for checking pin functionality, alongside the [WROOM datasheet](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf) and [S3 reference manual](https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf) to more or less verify pin reservations and capabilities. There's a good bit of searching online as well to sanity check some of the technical information here and I definitely advise maybe double checking my notes here, but otherwise, to the best of my knowledge... these should be the required revisions.
+
+Also, note to self: I need to send the dimensions of the space you have to work with for our PCB. There's only so much room I allocated for the electronics board. Also being mindful of placement of each pinout will be important so that we know everything can reach!!
+
+Another overarching note I'm adding to the beginning here that's relevant to this entire review... what are our thoughts on maybe using JST connectors for all of the wires instead of just the pin headers we have here currently? I mention it just because it could make wiring cleaner than having to use jumper wires all over the place... Dunno what would necessarily be better or worse though. Just trying to figure out what would be the least painful way to get everything wired together that won't create too much spaghetti all over our robot if that makes any sense.
+## ESP32 to RPi
+- (basically UART communication)
+- Problem: `UART0` is sorta reserved, the corresponding `U0TXD` and `U0RXD` are basically the default Serial port used for logging a lot of our info to the console. Technically... it could be used, but *usually* this is possible only if we're not using any print statements in our code (which we are) and if we don't want to use this port for debugging... which I think we definitely want to keep this port available for our own debugging use case.
+- Personally, I would like to keep this pins accessible, but with the understanding that this is NOT the specific UART port being used for bidirectional communication between the Pi and ESP32. I think `UART0` should be connected to the RPi as a sort of "debugging" port so we can read text logs on the Raspberry Pi, as well as being capable of being a "programming" port that we can upload code to from the Pi if we wish.
+- With that being said, we still need a separate UART port from the ESP32 to the Raspberry Pi for the Pi to be capable of sending control signals over to the ESP32. Therefore, use `UART1`. Double check this, but I believe this should map to GPIO17 and GPIO18. Double check that these are right.
+## IMU LSM6DSO
+- Using SPI would be better than I2C which is what you had set up. SPI is a faster communication protocol and will allow for us to have closer to real time data-sampling, just at the expense of having to use more GPIO pins.
+- Funnily enough - you were actually already using the correct SPI pins more or less? In any case, we need the following for SPI communication:
+	- `GPIO10`: CS
+	- `GPIO11`: SPID/MOSI
+	- `GPIO12`: SPICLK/SCK
+	- `GPIO13`: SPIQ/MISO
+- This is `SPI2` on the ESP32 just for clarification. `SPI0` and `SPI1` are reserved and it's only this second one that we're able to select for general use.
+- We'll have to modify a few of the pins on the IMU for SPI... see [here](https://learn.sparkfun.com/tutorials/qwiic-6dof-lsm6dso-breakout-hookup-guide).
+- Also look [here](https://www.sparkfun.com/sparkfun-6-degrees-of-freedom-breakout-lsm6dso-qwiic.html#content-documentation) for other various relevant docs we might have to poke through for working with our selected IMU.
+- Additionally, we will want those interrupt pins `INT1` and `INT2` so we can keep all of our data as synchronized as physically possible when we sample the current state of the robot. I think... most, if not, all pins are okay for IRQs but I'm going to say that selecting `PCNT` optimized pins will... probably work best? These make more sense for encoders in my head but either way we should be able to bind them easily for some sort of interrupt request to read off data from the IMU.
+	- Valid pin range for `PCNT` capable pins (best priority is `P2` for S3): `GPIO1-2, GPIO4-18, GPIO21, GPIO38, GPIO47-48`. Select 2 of these pins to read `INT1` and `INT2` as input.
+	- Double check the peripheral pin assignment table
+	- Also if you can maybe see which pins are better optimized for taking in interrupt requests just because I wasn't able to find anything super concrete on that, other than the ESP32 supports a lot of external interrupts in general.
+- Other note: I think interrupts have to be configured on the IMU itself as well... I'm hoping the library will make this easy for us? Relevant sample code can be found [here](https://github.com/sparkfun/SparkFun_Qwiic_6DoF_LSM6DSO_Arduino_Library/blob/main/examples/Hardware_Interrupts/Hardware_Interrupts.ino) but look around documentation first as well as the library's functions themselves.
+## 12V "110A" Input from Battery
+- It likely won't be 110A lol. That's what we'll see though if we accidentally short something across the power rails though :)
+- Realistically... maximum current draw should be about.... actually here I'll do some math below
+	- Drive-wheel: ~2A at stall? Could be 2.2 actually but I think the motor controller caps this.
+	- Flywheels: 122mA freespin... I dunno let's just also assume 2A at stall for each flywheel motor, realistically it's a LOT less but, just overestimating here.
+	- Pi: It can draw 5V3A at peak. Now this is only... 15W but I'm just going to make a huge generalization of it drawing 3A from the battery.
+	- Adding these all together: 2+2+2+3 = ~9A.
+	- Let's assume somehow the ESP32 and all the sensors eats 1A. It definitely won't, but let's just say it does.
+	- Max current draw: 10A.
+- This is a really long winded way of saying that we should NOT come close to consuming the theoretical max power output that the battery is capable of. HOWEVER. We DO need to be mindful of the connection solution we use here.
+- Do we want to use large solder pads and then an XT60 connector on the other end? Don't know if this is better suited or less suited for a... moderate current draw application like this one.
+- Currently we have screw terminals - do we know for a fact that there are terminals that are both LARGE enough and CAPABLE enough of handling the amount of current we anticipate to be driving through our system?
+	- Not all screw terminals are the same size. The one we use here will definitely need to be able to take some thicker gauge wire if we do decide to use these for hooking up to the battery.
+- Just sorta take into consideration the application here, and make a decision on what specific interface *best* suits the amount of power draw we anticipate.
+- Also the battery does have an XT60 connector already so it is highly likely that the other end will have to be some sort of wire harness with the corresponding XT60 connector to attach to the battery. 
+## Nidec Flywheel Motor Pins
+- We might need to check this in lab... Will all those pins reach? And also are we able to actually terminate the wires coming from our flywheel motor and attach a JST plastic housing so that we can more easily plug in those wires into our board? (Figure out in lab and by going to the self service shop and seeing what's available... and/or check the spreadsheet to see what they have)
+- Pin 6 (Gray) should be a NC I think...?
+- 7 and 8 are okay...
+- Pin 10 (White) should be 3.3V I believe......?? See it's hard to know for certain if 5V input is an absolute requirement or if 3.3V is supposed to be the input voltage for the motor controller. We don't have the best documentation to work off of. Would like to hear your thoughts on this.
+- Pins 9, 11, and 12's GPIO assignments all look good (Pins are capable of `MCPWM` and really only the yellow wire needs the signal).
+- I'd like for some testing in the lab to take place so we can check those center wires (5-8). Are we able to see any output on a scope about rotations being detected??? Because if those wires are actually picking up rotations and are encoder outputs... we *might* need to wire some GPIO pins to those wires as well. Otherwise we're kinda playing with a unknown black box here.
+- TLDR: Everything looks fine to me except Pin 6 (Gray; should be NC instead of 3.3V) and Pin 10 (White; should be 3.3V instead of 5V). But even these are up for debate. Should maybe go to lab to try and verify that we're happy with these final pin assignments and actually get a better idea of what those feedback wires are doing. And also verify that length-wise these wires all actually are capable of reaching the board once it's assembled.
+## L298N Motor Controller
+- Pins 1, 2 should probably go to a screw terminal and be separate from this group of 6.
+- Pin 3: I think looking around online, we really *have* to supply 5V as input but I just want to make sure that... even if we supply 5V as input to the motor driver, that we can still safely supply the PWM signals using 3.3V as our max.
+- Personally I'd group pins 1, 2, and 3 together since they'll all go to the same receiving screw terminal on the motor controller.
+- Pins 4, 5, 6: All capable of `MCPWM`. So looks good.
+- Additional stuff: More of a safety / smoothening thing, but we could add a capacitor across pins 1 and 2 I think...? Kinda just to make sure the input voltage remains stable during motor operation, although I think the battery keeps up just fine without any voltage sag. Just maybe something to think about?
+	- Not strictly needed. But something to maybe consider if we think it's important or not.
+## JGB37 Drive Wheel Motor
+- Pin 1, 6: NC. This goes to the motor driver.
+- Pin 2: OK
+- Pin 3, 4: Selected pins are not optimized for `PCNT` which is useful for actually detecting encoder pulses on the ESP32. See Peripheral Pin Assignment datasheet; valid `PCNT` pins are:
+	- `GPIO1-2, GPIO4-18, GPIO21, GPIO38, GPIO47-48`
+- Pin 5: 3.3V. Double check that this voltage is okay for the encoder though. I'm almost sure that they can and do operate off of 3.3V though?
+- Slight issue with pins 1 and 6 being separated to connect to the motor controller... it makes the wiring just a liiiittle weird? But still totally doable.
+## ESP USB
+- By any chance do you think you could explain just this general circuit...? My guess is that there's just a bunch of diodes for protection but... would maybe like a general overview of what, is actually happening there just so we're all on the same page lol. And I know we did make the decision to sorta copy off of the dev board schematics, I think it would just be good to actually have an idea of what the thing is actually.. *doing* because I definitely don't have a clue just staring at it.
+- Pins look alright though.
+- Does `VBUSB` go anywhere?
+- Something to think about: Is there any benefit to using a USB-C connector over this? And I think more importantly - how easy is this connector to solder versus something like Type-C? I mention this because during the experimental lab, the TAs had to do a LOT of cleaning up of demo boards with the type-c port having too much solder on it.
+	- TLDR: should weigh benefits and drawbacks to using this connector over other ones, mainly in terms of soldering difficulty.
+- For layout, remember that USB traces need to be equal lengths on the board from the connector to the ESP32
+## 5V to 3.3V Linear Reg. + Buttons
+- Buttons and matched GPIO pins look alright
+- I don't know how the linear regulator exactly works but if you trust it's okay, then I'm going to trust it's okay
+- Question: Where does the 5V come from? I'm asking in terms of the final deployment - I was imagining that *nothing* will be plugged into the USB B port of our board, and power would be provided externally. I can give you a 5V input from the buck converter stepping down the 12V to our required 5V, but you'll have to account for this within the schematic.
+## Mounting Holes
+- Could I get a size for these, just want to make sure that these match the dimensions of the CAD model. I believe I designed the print to take M3 screws if that changes the size of those holes.
+## LED Connected to GPIO38
+- I mean it's an LED, I don't think it's strictly necessary within our design but I think it'll be good to have for at least like, status debugging and/or running a test program. Better question is if they even have WS2812B LEDs in the self service shop for us to solder. Also I don't know how easy these are to solder...
+- What's R4 supposed to be? Has a resistance of 0 which... well, kinda leaves thing up in the area with what the resistance value is supposed to be.
+## Big ESP32-S3-WROOM-1 Module
+- Yeah this seems fine, just sanity check that the additional caps and resistors are in the right spots and... maybe if we can, let's all try to get a better understanding of what those components are actually doing
+- R1: What's that resistance value supposed to be?
+## ADDITIONAL MODULE - Battery Cell Monitoring / Voltage Divider
+- I forgot to mention this... we do need to be able to do battery cell monitoring to know how much power we have left in the battery and if we need to shut everything off.
+- There's something called a "balance cable" within our battery that basically gives us the cell voltage of each one of the cells in our battery. For our pack, we have a theoretical max voltage of 4.2V per cell, and the threshold for the cells being DAMAGED (which ideally we DON'T get close to) is 3.2V. We have three cells in our LiPo battery, so there's basically 3 wires coming from the pack that you can use to measure the voltage of a given cell, as well as a single GND wire for ground reference.
+- For our monitoring range... I think we want to assume a max input of 4.3V (realistically it'll never be here but, I'm just overshooting for safety), and create a voltage divider circuit that will step down this voltage from 4.3V to 3.3V. 
+- From this voltage divider circuit, from the part that will have the resulting stepped down 3.3V max output for probing, this should be connected to GPIO pins capable of `ADC`. I'm going to place a preference for ADC channel 1, these pins are `GPIO1-10`
+	- Make sure selected pins aren't already in use and that they aren't reserved bootstrapping pins. 
+- Input to the voltage divider should be... some header pins, although maybe look up online what connectors are used for, LiPo balance cables? I think just some normal header pins should technically work, just make sure it is VERY CLEAR WHICH SIDE IS GROUND.
+
+# 2026-04-12: PCB Updates
+Joshua gets back with revisions to PCB and I provide feedback for any other issues. Main notes were really just consideration of stocking of supplies in the E-Shop, pitch spacing, and whether or not sourcing specific parts would be hard or not but most, if not, all fixes were correctly implemented. Mostly just needed clarification on specific parts of the PCB but seemed mostly reasonable.
+
+Updates from Varun are asked but he has not gone to the lab at this point to do any testing for various reasons.
 
