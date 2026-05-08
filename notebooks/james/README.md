@@ -628,7 +628,7 @@ A final weigh in was done to ensure that the robot was still roughly within spec
 
 ![alt text](imgs/04-06-26_weigh.png)
 
-# 2026-04-07: Code sanity check + Batteyr Smoke Test
+# 2026-04-07: Code sanity check + Battery Smoke Test
 I went ahead and quickly checked over Varun's code to see why things might not have been running correctly and was quick to identify that the PWM signals were being sent over the wrong pins on the motor driver. PWM signals are supposed to go into the IN1 and IN2 pins on the H-Bridge, not ENA. This was noted and a rough code snippet was sent back:
 
 ```c++
@@ -846,3 +846,40 @@ Soldering process for how we will put together these boards is clarified as we d
 
 PCB is ordered sometime between today and the 22th of April.
 
+# 2026-04-22: Final week rush
+Varun went in at some point and did more testing and observed that behavior of the motors would change when wires were jostled - some behavior that was already observed with lab testing. Internal control loop behavior is explained and we also start trying to figure out contingency plans for if the PCB doesn't arrive on time as shipping shows our board will arrive the day of the demo. Local places within the US are looked into such as [Colorado PCB Assmembly](https://www.coloradopcbassembly.com/) but all appear to be extremely expensive if we try to rapidly manufacture them within the States. Turns out there's a reason why we do mass production of PCBs overseas because it is extremely expensive otherwise. All members go to lab to try and do troubleshooting on the robot, as well as soldering of new components for the robot (e.g. LSM6DSO swapped out from MPU6050 for more accurate reading and measurement), and additional wiring added for the drive-wheel encoders. Joshua comes it to help work on some troubleshooting issues for a period of time, and so we can best figure out how to make these motors work, and I stay overnight to put together a functional demo program to demonstrate the robot attempting to right itself up towards a setpoint angle where pitch and roll are roughly zero according to the IMU (with some offset as the IMU is not actually completely flat). 
+
+![alt text](imgs/04-22-26_work.png)
+![alt text](imgs/04-22-26_demo.png)
+
+# 2026-04-24: PCB Arrives
+Somehow our boards arrive early and we try to make plans to grab parts from the supply shop, but the form gets filled out incorrectly and we have to wait for digikey parts to arrive on Monday instead. Joshua also gives feedback on the general behavior of the robot and says its closer to being tuned and being possibly functional, but needs some work to get working entirely properly. Weird behavior with motor remains but it seems like we might be able to make our control system loop work properly.
+
+More work is done on tuning and the idea to add support springs on either side of the robot is made in the hopes it will allow for the robot to be able to at least stand while showing viability of control loop and turning in place.
+
+# 2026-04-25: Spring installation
+I go to lab to install the springs before teammates arrive to do more work and troubleshooting.
+
+# 2026-04-27: Part Issues
+Inspection of the DigiKey order when trying to get parts from the E-Shop shows that were are missing TVS diodes and potentially need some sort of alternative. Swapped out components and reasoning for swapped components are listed as follows as a compromise to just needing parts as opposed to having parts that fully fit the board:
+
+## Part Order Notes
+- I don't see any TVS diodes on the digikey order. I'm a little worried this means we don't have diodes period but I'm going to get 5 of these [diodes](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/82400102/3900520) from the shop. If it ends up being that you have to use these, look at the documentation for how to use and wire these. The footprint is entire different too.
+- Schottky Diode: They have some in the shop but they're entirely the wrong footprint by about 2 mm. You might be able to force these on with some forced work, but it won't be pretty. Datasheet [here](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/506/CDBA540-HF-CDBA5200-HF_RevC.pdf) if you need to check specs.
+- LM1117-3.3 voltage regulator has been swapped out for the LD1117-3.3 instead, datasheet [here](https://www.digikey.com/en/products/detail/umw/LD1117-3-3/17635260). At least it's the same footprint so this should be a drop in replacement in theory.
+- The 4.7 kOhm resistors they don't have as the 0805 package. I got the smaller 0603 variant, you might have to blob up the solder to make it all meet but they should still theoretically be usable. Don't expect these to flow in the oven though, likely will be a case of hand soldering.
+- They do not have a 18 kOhm resistor for R9 for the balance circuit. That's fine. The balance circuit isn't strictly necessary, it's more of a safety protection so we know how much charge is in the battery. You can either a.) use another 33 kOhm resistor, ensure the voltage divider math works out for measuring the current voltage for that cell, and accept that one cell will read weirdly and will need to be accounted for in code, or b.) just leave it not connected at all and make sure to note that in code, we won't have any voltage monitoring for that one cell in the battery
+- 22 uF in a 1206 package is not available; I got the smaller one in 0805.
+
+Later that day I go to the lab to check if anyone has been able to go to the lab over the past few days to do any troubleshooting as we were tight on time, and it appears that the battery is still fully charged meaning nobody has done anything over the weekend.
+
+Varun and Joshua go to the lab later that evening to work on the code and PCB assembly, and I come drop by around midnight to check on progress and to assist. I do a software test to make sure code can go on the PCB, and work around an issue with had with the micro-b port not having the correct footprint by flashing the board over UART. Board after testing seems fully functional and the migration from breadboard to pcb begins.
+
+UART Flashing and Testing:
+![alt text](imgs/04-27-26_uart1.png)
+![alt text](imgs/04-27-26_uart2.png)
+
+More code testing is done to try and get the control loop working as well as work towards getting computer vision working as that was another one of our larger requirements for our system.
+
+# 2026-04-28: Final integration rush + Complete system failure
+More work is done as a team trying to get the board and wiring all finished in time. However during testing, we presume the 12V line from one of the exposed Nidec motor wires (as they had not been isolated with any tape or anything for that matter) to a lower voltage line, killing one of the motors and our PCB. This lead to our robot being no longer functional for the final demo unfortunately :(
