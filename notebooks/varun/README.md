@@ -156,7 +156,7 @@ Secondary issues documented:
 - `ENC_FR_B` and `ENC_DW_B` both mapped to GPIO 38 — two encoder B channels on the same pin means one or both give incorrect direction readings
 - SparkFun Qwiic LSM6DSO breakout board requires cutting the SDO jumper on the back for SPI mode — by default SDO is pulled to VDD for I2C address selection, which interferes with SPI MISO
 
-# 2026-04-25–27: Task 2 Direct Drive and Auto-Drive Sequence
+# 2026-04-25: Task 2 Direct Drive and Auto-Drive Sequence
 **Development on Pi and laptop — no git commits**
 
 Modified `runTask2()` to add a direct drive component for WASD control:
@@ -177,7 +177,7 @@ Confirmed `CONTROL_TASK` must be 2 — Task 1 ignores `driveVx` entirely, drive 
 
 Also wrote hardcoded auto-drive sequence for demo without Pi: after the 1-second IMU arm delay, robot drives forward at 0.5 speed for 2 seconds, turns right at 0.5 yaw rate for 2 seconds, then stops and balances indefinitely. Phase transitions logged as `[AUTO] Phase 1: FORWARD`, etc.
 
-# 2026-04-28–30: Motor Test Firmware
+# 2026-04-26: Motor Test Firmware
 **Development on laptop — no git commits**
 
 Wrote comprehensive motor test firmware with a state-machine architecture. Enum `TestPhase` cycles through: `TEST_FL_FWD` → `TEST_FL_REV` → `TEST_FL_STOP` → `TEST_FR_FWD` → `TEST_FR_REV` → `TEST_FR_STOP` → `TEST_DW_FWD` → `TEST_DW_REV` → `TEST_DW_STOP` → `TEST_DONE`. Each spin phase runs for 2 seconds with 1-second pauses between tests. Triggered by typing `go` in the serial monitor, repeatable after completion.
@@ -186,7 +186,7 @@ Flywheels tested at 200/400 command (half speed), drive wheel at 150/255 PWM. Ea
 
 All test firmwares include WiFi + ArduinoOTA setup with `stopAll()` on OTA start, so wireless upload capability is never lost. This was a hard lesson learned — one early test flash without OTA code required going back to UART to recover.
 
-# 2026-05-01–08: Demo Preparation After Pi Failure
+# 2026-04-27: Demo Preparation After Pi Failure
 **Development on laptop — no git commits**
 
 Raspberry Pi stopped functioning during final integration week — lost the dashboard, camera vision, UART bridge, and OTA capability. Root cause was likely the 12V short from an exposed Nidec motor wire that also killed one of the flywheel motors and the PCB.
