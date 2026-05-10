@@ -29,6 +29,7 @@ Added an accelerometer trust check: if the measured acceleration magnitude devia
 
 Also wrote `PID.cpp` with anti-windup clamping (configurable integral limit), derivative-on-error, and a runtime `setGains()` method that resets the integrator on gain change to prevent windup jumps. This enables live tuning from the dashboard without restarting the control loop.
 
+![IMU Readings][Screenshot_2026-05-09_at_8.58.18_PM.png]
 # 2026-04-03: Drive Wheel Motor Control
 **Commit:** `66d0fdc0` — changes for pfm wheel
 
@@ -67,6 +68,8 @@ Built the entire Pi webserver stack directly on the Pi over SSH using `nano` and
 - Bottom status bar showing serial port, last packet time, and packet count
 
 All CSS uses CSS variables for theming — consistent dark palette across all panels.
+
+![Dashboard initial](dashboard_empty.png)
 
 # 2026-04-16–20: Computer Vision Pipeline
 **Development on Pi via SSH — no git commits**
@@ -135,6 +138,8 @@ Same corruption affected `d.id`, `d.center`, and `detections.map` in other parts
 
 Other fixes in this session: removed `obstacle.js` script tag from `dashboard.html` (file never existed, causing 404 on every page load), added cache buster `?v=3` to `dashboard.js` to force browser to load updated version, removed Wheel Speeds section from dashboard.
 
+![Dashboard Complete][Screenshot_2026-05-09_at_9.08.43_PM.png]
+
 # 2026-04-25: IMU SPI Debug
 **Included in commit:** `63dba06c` — changes
 
@@ -176,6 +181,8 @@ Traced the full WASD command path to verify integration:
 Confirmed `CONTROL_TASK` must be 2 — Task 1 ignores `driveVx` entirely, drive wheel only responds to pitch PID for stationary balance.
 
 Also wrote hardcoded auto-drive sequence for demo without Pi: after the 1-second IMU arm delay, robot drives forward at 0.5 speed for 2 seconds, turns right at 0.5 yaw rate for 2 seconds, then stops and balances indefinitely. Phase transitions logged as `[AUTO] Phase 1: FORWARD`, etc.
+
+![Drive Commands][Screenshot_2026-05-09_at_9.20.40_PM.png]
 
 # 2026-04-26: Motor Test Firmware
 **Development on laptop — no git commits**
