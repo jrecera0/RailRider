@@ -555,3 +555,33 @@ M(r+R)+m_wR
 ```
 
 These equations were kept as the control reference for later implementation: drive wheel torque for pitch and forward speed, differential flywheel torque for roll, common flywheel torque for yaw, and feedforward terms for turning and roll gravity compensation.
+
+# 2026-04-01: Bench Testing the Flywheel Motor After Assembly
+
+Bench tested the assembled Nidec 24H055M020 flywheel motor before putting it into the full balancing loop. The goal was to understand the motor input behavior directly on the bench, since the built-in driver board does not behave like a normal brushed motor driver or a normal ESC.
+
+Set up the motor with 12 V power and a shared ground between the motor driver, function generator, and oscilloscope. Used the function generator to drive the speed input with a square wave and used the oscilloscope to verify the actual waveform going into the motor. Kept the direction and brake lines fixed during the test so that only the speed-control input was changing.
+
+Tested the motor speed input by sweeping the square-wave frequency from very low frequency up to about 26 kHz. The motor did not respond like normal PWM. Changing the duty cycle did not noticeably change the motor behavior, but changing the square-wave frequency did. This confirmed that the speed input should be treated as pulse-frequency modulation, not duty-cycle PWM.
+
+The useful test result was that the motor cared much more about edge timing and frequency than pulse width. A close-to-50 percent square wave behaved more like the expected control signal. This matches the tone-style control method used by other people testing this motor, where the command is basically a square wave with adjustable frequency.
+
+During the sweep, low-frequency input was not useful for startup. The motor responded better once the command was moved into the higher-frequency range. After spin-up, changing frequency produced different motor speeds, but the response was not perfectly linear. The motor tended to change speed in noticeable steps instead of smoothly following every small frequency change. This is important for our flywheel use case because the controller cannot assume that command frequency maps linearly to torque or speed.
+
+Observed some jitter and unstable behavior while testing the assembled flywheel. This was especially important because the flywheel adds inertia to the motor shaft, so any delayed startup or uneven response becomes more obvious. For a reaction wheel, the actuator needs to change angular momentum quickly and predictably, so this motor behavior needs to be handled carefully in firmware.
+
+Used the oscilloscope for two checks:
+
+- Confirmed that the function generator output was actually reaching the motor speed input as a clean square wave.
+- Checked that the waveform did not collapse or distort when the motor was powered and spinning.
+
+This helped separate motor-driver behavior from signal-generation problems. If the oscilloscope waveform looked correct but the motor still jittered, then the issue was likely from the motor controller response or the flywheel loading, not from the function generator itself.
+
+The bench test changed the expected ESP32 control approach. A normal LEDC PWM duty command is not the right abstraction for this motor. The firmware should generate a variable-frequency square wave with roughly fixed duty cycle instead of only changing duty cycle at one fixed frequency. The command also needs a controlled ramp rate, because jumping frequency too quickly may make the motor stutter or fail to spin up cleanly.
+
+Also noted that the motor should be tested with the exact flywheel mounted, not only unloaded. The unloaded motor can spin more easily, but the assembled reaction wheel is the actual actuator for the robot. The final control loop needs to account for the real spin-up delay, minimum effective command, and non-smooth speed response under flywheel inertia.
+
+![Testing flywheel motor](Testing_motor.mov)
+
+*Video: Bench test of the assembled Nidec flywheel motor. A function generator was used to drive the speed input while the frequency was swept and the waveform was checked on the oscilloscope. The test confirmed that the motor responds mainly to pulse frequency instead of duty cycle.*
+
