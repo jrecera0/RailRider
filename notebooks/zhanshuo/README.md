@@ -908,7 +908,7 @@ Tuning order used for the bench setup:
 The main tuning issue before the PCB arrived was that the flywheel behavior was not only a gain problem. The Nidec motors had a command threshold and asymmetric response, so the controller needed both feedback tuning and command shaping. Roll zero, minimum effective command, and slew rate were treated as equally important as the actual roll PD gains.
 
 # 2026-04-24: Initialization of Running 
-Starting the test and run the robot again.
+Starting the test and run the robot again after pcb arrived.
 
 ![Initialization of Running](initialization.mov)
 
@@ -929,7 +929,6 @@ While I try to debug the reason flywheel not moving, I accidentally short two 12
 ![Fried PCB](pcb_real2.jpeg)
 
 *Figure: Making a new one with battery input and JST connectors*
-![new PCB board](pcb_real2.jpeg)
 
 # 2026-04-30: Testing Moving Forward
 ![Testing moving forward](moving_forward.mov)
