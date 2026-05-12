@@ -467,7 +467,7 @@ I_{bz}+I_{wz}+2m_fl_{cf}^2
 }
 ```
 
-Kept $tau_mu$ as a lumped ground-contact and friction term, since the real yaw behavior depends strongly on wheel-ground interaction.
+Kept $\tau_\mu$ as a lumped ground-contact and friction term, since the real yaw behavior depends strongly on wheel-ground interaction.
 
 Also derived the center of mass velocity estimate for the pitch and speed loop. Since the encoder measures wheel speed relative to the body:
 
@@ -493,7 +493,7 @@ V_{\mathrm{COM}}
 
 This is more useful than encoder speed alone because it includes the extra motion from body pitching.
 
-Derived the lean feedforward term for turning. For forward speed $V$ and desired yaw rate $omega_z$, the lateral acceleration is:
+Derived the lean feedforward term for turning. For forward speed V and desired yaw rate $\omega_z$, the lateral acceleration is:
 
 ```math
 a_c = \omega_z V
