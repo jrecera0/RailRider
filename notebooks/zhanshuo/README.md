@@ -587,7 +587,11 @@ Also noted that the motor should be tested with the exact flywheel mounted, not 
 
 *Video: Bench test of the assembled Nidec flywheel motor. The test confirmed that the motor responds mainly to pulse frequency instead of duty cycle.*
 
-# 2026-04-01: Started the Control System Loop Design
+
+# 2026-03-31: Starting to Finalize the PCB design: Schematics
+
+
+# 2026-04-02: Started the Control System Loop Design
 
 Started the control-system design from the reduced physical model. Split the controller into pitch, roll, and yaw channels instead of treating the robot as one large coupled system. This matched the hardware layout better: the drive wheel has the strongest authority over pitch and forward velocity, while the two flywheels generate body reaction torque for roll and yaw.
 
@@ -797,9 +801,28 @@ For Task 2, `driveVx` adds a direct drive PWM term, and `driveVz` becomes the ya
 Task 2 mixes flywheel commands using differential roll control plus common-mode yaw control. Roll gets priority first. The code limits the differential roll command, calculates remaining flywheel authority, then limits the yaw common-mode command to that remaining budget. This prevents yaw control from stealing flywheel authority when roll balance needs the full output range.
 
 
-# 2026-04-17:
+# 2026-04-17: Finalize the PCB design: Layouts & Ordered on JLCPCB
 
-# 2026-04-20:
+# 2026-04-20: Tuning the Robot (Before the arrival of PCB)
 
-# 2026-04-24:
 
+# 2026-04-24: Initialization of Running 
+![Initialization of Running](initialization.mov)
+
+
+# 2026-04-28: IMU Correction
+Finally after replacing back to MPU6050, solved the IMU issue, and made progress on IMU correction with all the pitch-roll-yall angles
+![Testing IMU](IMU_Correction.mov)
+
+# 2026-04-29: Fried PCB, soldering a new one
+![Fried PCB](pcb_real1.jpeg)
+
+*Figure: 12v power trail on the right got burned*
+
+![Fried PCB](pcb_real2.jpeg)
+
+*Figure: Making a new one with battery input and JST connectors*
+![new PCB board](pcb_real2.jpeg)
+
+# 2026-04-30: Testing Moving Forward
+![Testing moving forward](moving_forward.mov)
