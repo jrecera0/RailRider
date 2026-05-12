@@ -589,8 +589,157 @@ Also noted that the motor should be tested with the exact flywheel mounted, not 
 
 # 2026-04-05: Started the Control System Loop Design
 
-# 2026-04-06: Getting the equations for Control Loop
+Started the control-system design from the reduced physical model. Split the controller into pitch, roll, and yaw channels instead of treating the robot as one large coupled system. This matched the hardware layout better: the drive wheel has the strongest authority over pitch and forward velocity, while the two flywheels generate body reaction torque for roll and yaw.
+
+Set the first design goal as Task 1, which is stand-still self-balancing. The goal for this stage was not driving or turning yet, but only keeping the robot near the unstable upright position. Used PD-dominant feedback as the starting point because the proportional term gives restoring action from angle error and the derivative term damps the angular-rate response from the IMU.
+
+Separated the control authority as:
+
+- Pitch control: drive wheel command
+- Roll control: differential flywheel command
+- Yaw control: common-mode flywheel command, added later in Task 2
+
+Kept integral action out of the first inner balance loop because windup could easily make the robot overshoot while falling. Planned to only add integral terms later in slower outer loops, such as velocity regulation, after the basic balance loop worked.
+
+# 2026-04-06: Getting the Equations for the Control Loop
+
+Converted the modeling equations into controller-side equations. For pitch balance, used the drive wheel as the actuator and wrote the stand-still pitch reference as zero:
+
+```math
+\alpha^\ast = 0
+```
+
+The first pitch control law was written as:
+
+```math
+u_p = K_{p,\alpha}(\alpha^\ast - \alpha) - K_{d,\alpha}\dot{\alpha}
+```
+
+Here the proportional term reacts to pitch angle error, and the derivative term reacts to pitch rate. This equation was kept simple because pitch behaves like an inverted pendulum, so the drive wheel must quickly move the contact point under the center of mass.
+
+For roll control, used the differential flywheel torque. Started from a feedback-plus-feedforward form:
+
+```math
+\tau_{fd}
+=
+K_{p,\beta}(\beta^\ast-\beta)
+-
+K_{d,\beta}\dot{\beta}
++
+\tau_G
+```
+
+For Task 1, the roll reference is also zero:
+
+```math
+\beta^\ast = 0
+```
+
+Derived the gravity compensation term from the roll model. If roll acceleration is held near zero, the flywheel differential torque has to cancel the gravity moment:
+
+```math
+\tau_G
+=
+k_g g\sin\beta'
+\frac{(m_b+2m_f)(r+R)+m_wR}{\sqrt{2}}
+```
+
+Kept the compensation scaled by the tuning factor $k_g$ instead of trying to exactly cancel gravity. This should make tuning safer because feedback still handles model error, motor delay, and real mechanical asymmetry.
+
+Also organized the flywheel mixing idea. Differential flywheel action should control roll, and common-mode flywheel action should control yaw:
+
+```math
+u_0 = \tau_{fc}+\tau_{fd},\qquad
+u_1 = \tau_{fc}-\tau_{fd}
+```
+
+At this stage, treated yaw as a later extension because Task 1 mainly needed pitch and roll stabilization.
 
 # 2026-04-08: Finalizing the Task 1 Control Design
 
+Finalized the Task 1 stand-still balancing architecture. The controller was separated into a pitch channel and a roll channel. The pitch channel sends commands to the drive wheel, and the roll channel sends differential commands to the two flywheels.
+
+For pitch, used the IMU pitch angle and pitch angular rate as feedback. The drive wheel command is generated from the pitch error and pitch-rate damping. This loop is responsible for moving the wheel forward or backward to keep the body upright.
+
+For roll, used the IMU roll angle and roll angular rate as feedback. The roll controller combines PD feedback with a gravity compensation term. The result is converted into a differential flywheel command, so the two flywheels react in opposite directions to create a roll correction torque.
+
+Added this Task 1 block diagram to document the control structure:
+
+![Task 1 control architecture](task1_control.jpg)
+
+*Figure: Task 1 stand-still balance controller. The drive wheel handles pitch stabilization, while the two flywheels use differential action for roll stabilization.*
+
+Main Task 1 control structure:
+
+- Pitch reference fixed at zero
+- Roll reference fixed at zero
+- Drive wheel used for pitch correction
+- Differential flywheel command used for roll correction
+- No forward velocity command yet
+- No yaw steering command yet
+
+Kept Task 1 intentionally simple so the first tuning target is only upright balance. This makes debugging easier because motor direction, IMU sign convention, pitch response, and roll response can be checked before adding motion commands.
+
 # 2026-04-13: Finalizing the Task 2 Control Design
+
+Extended the controller from stand-still balance to motion control. Task 2 adds forward velocity regulation, turning, yaw-rate control, and flywheel command allocation. Used a cascaded structure because angle stabilization needs to be fast, while speed and steering commands change more slowly.
+
+For forward motion, added an outer velocity loop that generates a pitch reference. Instead of directly commanding drive wheel speed, the controller first compares the desired center-of-mass velocity with the estimated center-of-mass velocity:
+
+```math
+\alpha^\ast
+=
+K_{p,v}(V_{\mathrm{COM}}^\ast - V_{\mathrm{COM}})
++
+K_{i,v}\int (V_{\mathrm{COM}}^\ast - V_{\mathrm{COM}})\,dt
+```
+
+Used the center-of-mass velocity estimate instead of raw wheel speed:
+
+```math
+V_{\mathrm{COM}}
+=
+\omega'R+\dot{\alpha}(R+r\cos\alpha)
+```
+
+This is more useful during balancing because body pitching also contributes to the actual forward motion.
+
+For turning, changed the roll controller from zero-roll regulation to lean-angle tracking. During a turn, the robot should lean into the turn instead of staying perfectly vertical. Used the feedforward lean command:
+
+```math
+\theta_l
+=
+k_l\arctan\left(\frac{\omega_{zp}V_{\mathrm{COM}}}{g}\right)
+```
+
+Then used the lean angle as the roll reference:
+
+```math
+\beta^\ast = \theta_l
+```
+
+Added yaw control using the common-mode flywheel command. Used yaw rate instead of absolute yaw angle for the first version because yaw rate is directly measured from the IMU and avoids heading drift during early testing:
+
+```math
+\tau_{fc}
+=
+K_{p,\gamma}(\dot{\gamma}^\ast-\dot{\gamma})
+```
+
+Added this Task 2 block diagram to document the full control structure:
+
+![Task 2 control architecture](task2_control.jpg)
+
+*Figure: Task 2 full controller. The design adds velocity-to-pitch control, lean-angle generation for turning, yaw-rate control, and flywheel command allocation.*
+
+Main Task 2 control structure:
+
+- Outer velocity loop generates pitch reference
+- Inner pitch loop drives the wheel motor
+- Turning command generates lean-angle reference
+- Roll loop tracks the lean angle using differential flywheel torque
+- Yaw-rate loop uses common-mode flywheel torque
+- Flywheel commands are mixed into left and right motor commands
+- Roll authority is prioritized over yaw when the flywheel commands saturate
+
+The final design kept Task 1 as the minimum balance controller and Task 2 as the full motion controller. This made the implementation easier to debug because pitch balance, roll balance, forward motion, and turning could be tested step by step instead of all at once.
