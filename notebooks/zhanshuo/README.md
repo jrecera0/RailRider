@@ -908,6 +908,8 @@ Tuning order used for the bench setup:
 The main tuning issue before the PCB arrived was that the flywheel behavior was not only a gain problem. The Nidec motors had a command threshold and asymmetric response, so the controller needed both feedback tuning and command shaping. Roll zero, minimum effective command, and slew rate were treated as equally important as the actual roll PD gains.
 
 # 2026-04-24: Initialization of Running 
+Starting the test and run the robot again.
+
 ![Initialization of Running](initialization.mov)
 
 
@@ -919,6 +921,7 @@ Finally after replacing back to MPU6050, solved the IMU issue, and made progress
 # 2026-04-29: Fried PCB, soldering a new one
 Moving the back to breadboard for programming the esp32, but we still want to use the pcb board as a power distribution, so we insert jumper wires into the JST connectors.
 While I try to debug the reason flywheel not moving, I accidentally short two 12V pin together, ending up fried the pcb board we had.
+
 ![Fried PCB](pcb_real1.jpeg)
 
 *Figure: 12v power trail on the right got burned*
