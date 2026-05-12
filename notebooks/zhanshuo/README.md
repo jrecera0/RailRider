@@ -680,7 +680,7 @@ Main Task 1 control structure:
 
 Kept Task 1 intentionally simple so the first tuning target is only upright balance. This makes debugging easier because motor direction, IMU sign convention, pitch response, and roll response can be checked before adding motion commands.
 
-# 2026-04-08: Firmware Architecture and Subsystem Integration
+# 2026-04-08:Code Design: Subsystem Integration
 
 ![Overall firmware architecture](Overall_firmware_architecture.png)
 
@@ -694,9 +694,9 @@ Integrated UART2 communication through `Comms`. The parser supports two packet t
 
 Mapped the motor outputs to fixed ESP32-S3 pins. The drive motor uses L298N inputs on GPIO15 and GPIO16 with LEDC channels 0 and 1. The front and back Nidec flywheels use the `NidecMotor` wrapper, which starts PWM allocation from channel 2 to avoid channel conflict. The wrapper also handles direction changes by stopping first, setting the direction pin, then applying PWM.
 
-# 2026-04-10: Main Loop Runtime Flow
+# 2026-04-10: Code Design: Main Loop Runtime Flow
 
-![Main loop flow](Main_loop-flow.png)
+![Main loop flow](Main_loop_flow.png)
 
 Implemented the main loop as a gated real-time control path instead of directly writing motor commands every iteration. Each loop first reads IMU data, updates encoder RPM, polls UART commands, and applies any received command before control output is allowed.
 
@@ -778,7 +778,23 @@ Main Task 2 control structure:
 
 The final design kept Task 1 as the minimum balance controller and Task 2 as the full motion controller. This made the implementation easier to debug because pitch balance, roll balance, forward motion, and turning could be tested step by step instead of all at once.
 
-# 2026-04-16:
+# 2026-04-16: Code Design for Task 1 and 2 Control Flow
+
+![Control flow](Control_flow.png)
+
+Completed the two-mode control structure. Task 1 is stand-still balance, while Task 2 extends the same balance code with drive and yaw commands.
+
+For Task 1, `targetPitch`, `targetRoll`, and `targetYawRate` are all set to zero. The drive wheel command comes from the pitch angle PID. The roll correction does not use the drive wheel; it is converted into a differential flywheel command through `computeRollFlywheelCommand()`.
+
+The roll controller uses asymmetric gains depending on roll direction. Positive and negative roll errors use different `KP` and `KD` values, and the proportional gain is increased again when the absolute roll error passes the far and very-far thresholds. A quiet zone is also used, so the flywheels stay off when both roll error and roll rate are small.
+
+The flywheel command is shaped after slew limiting. `shapeFlywheelCmd()` raises small nonzero commands to a minimum effective command because the Nidec motors do not respond reliably to tiny PWM values. The minimum command is also increased when the roll angle is farther from zero. This keeps the flywheel output from getting stuck below the motor’s effective response range.
+
+For Task 2, `driveVx` adds a direct drive PWM term, and `driveVz` becomes the yaw-rate target. The pitch controller still stabilizes the robot while driving. Turning also adds lean feedforward:
+
+`targetRoll = LEAN_K * atan(yawRate * VCOM / g)`
+
+Task 2 mixes flywheel commands using differential roll control plus common-mode yaw control. Roll gets priority first. The code limits the differential roll command, calculates remaining flywheel authority, then limits the yaw common-mode command to that remaining budget. This prevents yaw control from stealing flywheel authority when roll balance needs the full output range.
 
 
 # 2026-04-17:
