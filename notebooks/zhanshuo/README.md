@@ -128,7 +128,7 @@ circuit as a backup option if needed.
 ![PCB Power starting schematic](pcb_power.png)
 *Figure: Current draft of the power conversion section.*
 
-# Week of 2026-02-23: Prepare for Breadboard Demo
+# Week of 2026-03-02: Prepare for Breadboard Demo
 
 Started building the breadboard demo for the first project demonstration. Since the full RailRider platform was not ready yet, used a small temporary car platform to test the basic project: camera detection, Raspberry Pi processing, UART communication, and ESP32 motor control.
 
@@ -250,3 +250,37 @@ Used the safety timing values:
 *Video: Breadboard demo showing the temporary car platform used to test the camera-to-control pipeline. The Raspberry Pi detects the target and sends bounding box data to the ESP32 through UART. The ESP32 then adjusts the L298N motor commands based on the target size and horizontal position.*
 
 Tested the demo as a simplified version of the final robot system. The temporary car did not test self-balancing, but it did test the communication and control structure needed later: Raspberry Pi for higher-level perception, ESP32 for lower-level motor control, and UART as the connection between the two boards.
+
+# Week of 2026-03-02: Finished the Breadboard Demo and Changed to Two-Flywheel System
+
+Finished the breadboard demo work and started shifting the project direction from the earlier single-flywheel robot idea toward a two-flywheel unicycle system. The breadboard demo was still useful for testing the Raspberry Pi, ESP32, UART communication, and motor-control pipeline, but the final robot needed a more realistic mechanical and control structure.
+
+Researched similar two-flywheel unicycle robot designs. Found that this type of robot is uncommon on GitHub and general search results, but several examples exist in university-level smart car or robot competitions. The most useful reference was a unicycle robot race video showing a design with two flywheels mounted at about 45 degrees. This structure looked much more capable for turning and balance control than the original one-flywheel idea.
+
+Shared the two-flywheel race reference:
+
+- [Unicycle Robot In Race](https://youtube.com/watch?v=8UNbX0LAHjY&si=z0nne7JucMWPesIj)
+
+Noted that the robot uses two angled flywheels and multiple control loops to turn smoothly. This became an important reference for changing RailRider toward a dual-flywheel system.
+
+Shared additional demo references from similar competition-style unicycle robots:
+
+- [Dual-flywheel unicycle demo reference](https://b23.tv/05AZ1Zu)
+- [O-type unicycle robot build reference](https://b23.tv/f1pti6o)
+
+Found that some of these projects are sold as full robot kits with hardware, mechanical CAD, and source code, but they are not fully open source on GitHub. The full kit would be useful, but shipping to the US would take extra time and cost too much for the project schedule.
+
+Downloaded and checked the available CAD reference from one of the similar robot designs. Uploaded the CAD material to GitLab so the team could open it in Fusion and inspect the structure. Started using the CAD as a reference for building a rough BOM and understanding how the two angled flywheels and drive wheel were packaged.
+
+Identified several likely hardware directions from the reference design:
+
+- Drive motor: JGB37-520 geared DC motor
+- Flywheel motors: two 12 V Nidec BLDC motors
+- Drive wheel: small inline skate wheel around 76 mm diameter
+- Mechanical structure: compact single-wheel body with two angled flywheels
+
+Shared a possible drive wheel option:
+
+- [BENLIUDH 76 mm inline skate wheels](https://a.co/d/03DzKS6y)
+
+This week mostly focused on finishing the temporary demo and using outside references to update the final robot direction. The main design change was moving from the earlier one-flywheel concept to a two-flywheel system, since the two-flywheel structure seemed more practical for steering, balance correction, and matching the behavior shown in similar unicycle robot demos.
