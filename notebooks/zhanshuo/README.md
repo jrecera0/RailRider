@@ -592,7 +592,7 @@ Also noted that the motor should be tested with the exact flywheel mounted, not 
 
 The final PCB was redesigned for the two-flywheel system and uses the ESP32-S3-WROOM-1 directly on the board instead of the development board. This revision integrates the MCU, flywheel connectors, drive motor interface, IMU connector, Raspberry Pi UART connector, USB programming port, battery-monitoring inputs, and power circuitry into one compact board. The ESP32 module was placed near the board edge for antenna clearance, and the connectors were arranged around it so each subsystem could route to nearby pins with less trace crossover.
 
-![Final two-flywheel PCB schematic.](pcbschematics.png)
+![Final two-flywheel PCB schematic.](pcbschematic.png)
 *Final two-flywheel PCB schematic.*
 
 
