@@ -130,7 +130,7 @@ circuit as a backup option if needed.
 
 # Week of 2026-02-23: Prepare for Breadboard Demo
 
-Started building the breadboard demo for the first project demonstration. Since the full RailRider platform was not ready yet, used a small temporary car platform to test the basic project pipeline: camera detection, Raspberry Pi processing, UART communication, and ESP32 motor control.
+Started building the breadboard demo for the first project demonstration. Since the full RailRider platform was not ready yet, used a small temporary car platform to test the basic project: camera detection, Raspberry Pi processing, UART communication, and ESP32 motor control.
 
 Built the demo around two main systems:
 
@@ -245,6 +245,8 @@ Used the safety timing values:
 
 <video src="Breadboard_demo.mov" controls width="700"></video>
 
-*Figure: Breadboard demo video. The temporary car platform was used to test the camera-to-control pipeline before the full RailRider hardware was ready. The Raspberry Pi detected the target and sent bounding box data to the ESP32 through UART. The ESP32 then adjusted the L298N motor commands based on the target size and horizontal position.*
+[Watch breadboard demo video](Breadboard_demo.mov)
+
+*Video: Breadboard demo showing the temporary car platform used to test the camera-to-control pipeline. The Raspberry Pi detects the target and sends bounding box data to the ESP32 through UART. The ESP32 then adjusts the L298N motor commands based on the target size and horizontal position.*
 
 Tested the demo as a simplified version of the final robot system. The temporary car did not test self-balancing, but it did test the communication and control structure needed later: Raspberry Pi for higher-level perception, ESP32 for lower-level motor control, and UART as the connection between the two boards.
