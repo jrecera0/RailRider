@@ -253,7 +253,7 @@ Tested the demo as a simplified version of the final robot system. The temporary
 
 # Week of 2026-03-02: Finished the Breadboard Demo and Changed to Two-Flywheel System
 
-Finished the breadboard demo work and started shifting the project direction from the earlier single-flywheel robot idea toward a two-flywheel unicycle system. The breadboard demo was still useful for testing the Raspberry Pi, ESP32, UART communication, and motor-control pipeline, but the final robot needed a more realistic mechanical and control structure.
+Finished the breadboard demo work and started shifting the project direction from the earlier single-flywheel robot idea toward a two-flywheel unicycle system. 
 
 Researched similar two-flywheel unicycle robot designs. Found that this type of robot is uncommon on GitHub and general search results, but several examples exist in university-level smart car or robot competitions. The most useful reference was a unicycle robot race video showing a design with two flywheels mounted at about 45 degrees. This structure looked much more capable for turning and balance control than the original one-flywheel idea.
 
@@ -268,9 +268,7 @@ Shared additional demo references from similar competition-style unicycle robots
 - [Dual-flywheel unicycle demo reference](https://b23.tv/05AZ1Zu)
 - [O-type unicycle robot build reference](https://b23.tv/f1pti6o)
 
-Found that some of these projects are sold as full robot kits with hardware, mechanical CAD, and source code, but they are not fully open source on GitHub. The full kit would be useful, but shipping to the US would take extra time and cost too much for the project schedule.
-
-Downloaded and checked the available CAD reference from one of the similar robot designs. Uploaded the CAD material to GitLab so the team could open it in Fusion and inspect the structure. Started using the CAD as a reference for building a rough BOM and understanding how the two angled flywheels and drive wheel were packaged.
+Found that some of these projects are sold as full robot kits with hardware, mechanical CAD, and source code, but they are not fully open source on GitHub. The full kit would be useful, but shipping to the US would take extra time and cost too much for the project schedule. Downloaded and checked the available CAD reference from one of the similar robot designs. Uploaded the CAD material to GitLab so the team could open it in Fusion and inspect the structure. Started using the CAD as a reference for building a rough BOM and understanding how the two angled flywheels and drive wheel were packaged.
 
 Identified several likely hardware directions from the reference design:
 
@@ -284,3 +282,281 @@ Shared a possible drive wheel option:
 - [BENLIUDH 76 mm inline skate wheels](https://a.co/d/03DzKS6y)
 
 This week mostly focused on finishing the temporary demo and using outside references to update the final robot direction. The main design change was moving from the earlier one-flywheel concept to a two-flywheel system, since the two-flywheel structure seemed more practical for steering, balance correction, and matching the behavior shown in similar unicycle robot demos.
+
+# Week of 2026-03-16 (Spring Break Modeling): Physical Modeling and Derivation
+
+Started organizing the physical model for the new two-flywheel RailRider direction during spring break. Treated the robot as a single-wheel underactuated system with one drive wheel and two angled reaction flywheels. Instead of writing one full multibody model, separated the robot motion into pitch, roll, and yaw channels so the model could be used later for controller design.
+
+Defined the main generalized coordinates as pitch angle $\alpha$, roll angle $\beta$, and yaw angle $\gamma$. The drive wheel radius is $R$, and the distance from the wheel axle to the body/flywheel center of mass is $r$. Combined the body mass and two flywheels into one body-side mass term,
+
+$$
+M = m_b + 2m_f
+$$
+
+Used the no-slip wheel condition for the pitch model,
+
+$$
+x = R\phi,\qquad \dot{x}=R\dot{\phi}=R\omega
+$$
+
+Then wrote the body center of mass position as
+
+$$
+x_c = x + r\sin\alpha,\qquad z_c = R + r\cos\alpha
+$$
+
+Differentiating gives
+
+$$
+\dot{x}_c = \dot{x} + r\dot{\alpha}\cos\alpha,\qquad
+\dot{z}_c = -r\dot{\alpha}\sin\alpha
+$$
+
+so the center of mass speed becomes
+
+$$
+v_c^2
+=
+\dot{x}_c^2+\dot{z}_c^2
+=
+\dot{x}^2+2r\dot{x}\dot{\alpha}\cos\alpha+r^2\dot{\alpha}^2
+$$
+
+Used this to write the body-side kinetic energy,
+
+$$
+T_b
+=
+\frac{1}{2}M
+\left(
+\dot{x}^2+2r\dot{x}\dot{\alpha}\cos\alpha+r^2\dot{\alpha}^2
+\right)
++
+\frac{1}{2}I_{bx}\dot{\alpha}^2
+$$
+
+and the drive wheel kinetic energy,
+
+$$
+T_w
+=
+\frac{1}{2}m_w\dot{x}^2
++
+\frac{1}{2}I_{wx}\omega^2
+=
+\frac{1}{2}(m_wR^2+I_{wx})\omega^2
+$$
+
+The potential energy term was written as
+
+$$
+V = Mgr\cos\alpha
+$$
+
+From these energy terms, wrote the reduced pitch dynamics in the wheel-body inverted pendulum form:
+
+$$
+(I_{bx}+Mr^2)\ddot{\alpha}
++
+MrR\cos\alpha\,\dot{\omega}
+-
+Mgr\sin\alpha
+=
+-\tau_w
+$$
+
+$$
+(I_{wx}+m_wR^2+MR^2)\dot{\omega}
++
+MrR\cos\alpha\,\ddot{\alpha}
+-
+MrR\sin\alpha\,\dot{\alpha}^2
+=
+\tau_w
+$$
+
+These equations were useful because they show that the drive wheel torque $\tau_w$ affects both wheel speed and body pitch. This matches the control problem: the same wheel motor has to handle forward/backward motion and pitch balance at the same time.
+
+Also started deriving the flywheel torque decomposition for the two-flywheel design. Defined differential and common flywheel torque as
+
+$$
+\tau_{fd}=\frac{\tau_0-\tau_1}{2},\qquad
+\tau_{fc}=\frac{\tau_0+\tau_1}{2}
+$$
+
+With the two flywheels mounted symmetrically at about $45^\circ$, projected the reaction torques into roll and yaw:
+
+$$
+\tau_{roll}=-\sqrt{2}\tau_{fd}
+$$
+
+$$
+\tau_{yaw}=-\sqrt{2}\tau_{fc}
+$$
+
+This matched the physical idea of the new design: opposite flywheel action mainly controls roll, while same-direction flywheel action mainly controls yaw.
+
+# Week of 2026-03-23: Deriving Roll, Yaw, and Control-Oriented Equations
+
+Continued the modeling work by deriving the roll, yaw, and controller-side equations for the two-flywheel RailRider design. Focused on equations that could later be translated into ESP32 control logic instead of keeping the model purely theoretical.
+
+For roll motion, modeled the robot as tipping about the ground contact line. The gravity torque was written using the body/flywheel mass and wheel mass:
+
+$$
+\tau_{g,\mathrm{roll}}
+=
+g\sin\beta\left[M(r+R)+m_wR\right]
+$$
+
+Used the parallel-axis theorem to collect the effective roll inertia:
+
+$$
+J_{\mathrm{roll}}
+=
+I_{by}+M(r+R)^2+I_{wy}+m_wR^2
+$$
+
+Then wrote the roll moment balance as
+
+$$
+J_{\mathrm{roll}}\ddot{\beta}
+=
+-\sqrt{2}\tau_{fd}
++
+g\sin\beta\left[M(r+R)+m_wR\right]
+$$
+
+so
+
+$$
+\ddot{\beta}
+=
+\frac{
+-\sqrt{2}\tau_{fd}
++
+g\sin\beta\left[M(r+R)+m_wR\right]
+}{
+I_{by}+M(r+R)^2+I_{wy}+m_wR^2
+}
+$$
+
+This equation showed the main roll-control requirement: the differential flywheel torque has to overcome the gravity moment when the robot leans.
+
+For yaw motion, used the common-mode flywheel torque as the main steering input. Wrote the effective yaw inertia as
+
+$$
+J_{\mathrm{yaw}}
+=
+I_{bz}+I_{wz}+2m_fl_{cf}^2
+$$
+
+Then wrote the yaw moment balance with an extra ground interaction term $\tau_\mu$:
+
+$$
+J_{\mathrm{yaw}}\ddot{\gamma}
+=
+-\sqrt{2}\tau_{fc}
++
+\tau_\mu
+$$
+
+so
+
+$$
+\ddot{\gamma}
+=
+\frac{
+-\sqrt{2}\tau_{fc}+\tau_\mu
+}{
+I_{bz}+I_{wz}+2m_fl_{cf}^2
+}
+$$
+
+This was used to justify the common-mode flywheel command for steering. The term $\tau_\mu$ was kept as a lumped uncertainty term because the real yaw behavior depends on wheel-ground contact and friction.
+
+Also derived the center of mass velocity estimate for the pitch/speed loop. Since the encoder measures wheel speed relative to the body, wrote the absolute wheel speed as
+
+$$
+\omega = \omega' + \dot{\alpha}
+$$
+
+Then the wheel-center velocity is
+
+$$
+\dot{x}=R(\omega'+\dot{\alpha})
+$$
+
+and the body/flywheel center of mass velocity becomes
+
+$$
+V_{\mathrm{COM}}
+=
+\dot{x}+r\dot{\alpha}\cos\alpha
+=
+\omega'R+\dot{\alpha}(R+r\cos\alpha)
+$$
+
+This estimate is better than using encoder speed alone because it includes the motion caused by body pitching.
+
+Derived the lean feedforward term for turning. For forward speed $V$ and desired yaw rate $\omega_z$, the lateral acceleration is
+
+$$
+a_c = \omega_z V
+$$
+
+so the ideal lean angle satisfies
+
+$$
+\tan\theta = \frac{\omega_zV}{g}
+$$
+
+and
+
+$$
+\theta = \arctan\left(\frac{\omega_zV}{g}\right)
+$$
+
+Used a scaled version for implementation:
+
+$$
+\theta_l
+=
+k_l\arctan\left(\frac{\omega_{zp}V_{\mathrm{COM}}}{g}\right)
+$$
+
+Also wrote the roll gravity-compensation term from the roll equation by setting $\ddot{\beta}=0$:
+
+$$
+0
+=
+-\sqrt{2}\tau_{fd}
++
+g\sin\beta\left[M(r+R)+m_wR\right]
+$$
+
+so
+
+$$
+\tau_{fd}
+=
+\frac{
+g\sin\beta\left[M(r+R)+m_wR\right]
+}{
+\sqrt{2}
+}
+$$
+
+For tuning, wrote the practical compensation form as
+
+$$
+\tau_G
+=
+k_g g\sin\beta'
+\frac{
+M(r+R)+m_wR
+}{
+\sqrt{2}
+}
+$$
+
+These equations gave the main structure for the later controller: drive wheel for pitch and forward velocity, differential flywheel torque for roll, common flywheel torque for yaw, and extra feedforward terms for turning and gravity compensation.
