@@ -245,7 +245,7 @@ Used the safety timing values:
 
 <video src="Breadboard_demo.mov" controls width="700"></video>
 
-[Watch breadboard demo video](Breadboard_demo.mov)
+![Breadboard demo showing the temporary object-following car](Breadboard_demo.mov){width=700px}
 
 *Video: Breadboard demo showing the temporary car platform used to test the camera-to-control pipeline. The Raspberry Pi detects the target and sends bounding box data to the ESP32 through UART. The ESP32 then adjusts the L298N motor commands based on the target size and horizontal position.*
 
