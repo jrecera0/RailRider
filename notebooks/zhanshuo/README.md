@@ -556,13 +556,13 @@ M(r+R)+m_wR
 
 These equations were kept as the control reference for later implementation: drive wheel torque for pitch and forward speed, differential flywheel torque for roll, common flywheel torque for yaw, and feedforward terms for turning and roll gravity compensation.
 
-# 2026-04-01: Bench Testing the Flywheel Motor After Assembly
+# 2026-03-26: Bench Testing the Flywheel Motor After Assembly
 
 Bench tested the assembled Nidec 24H055M020 flywheel motor before putting it into the full balancing loop. The goal was to understand the motor input behavior directly on the bench, since the built-in driver board does not behave like a normal brushed motor driver or a normal ESC.
 
 Set up the motor with 12 V power and a shared ground between the motor driver, function generator, and oscilloscope. Used the function generator to drive the speed input with a square wave and used the oscilloscope to verify the actual waveform going into the motor. Kept the direction and brake lines fixed during the test so that only the speed-control input was changing.
 
-# 2026-04-03: Continue Bench Testing
+# 2026-03-28: Continue Bench Testing
 
 Tested the motor speed input by sweeping the square-wave frequency from very low frequency up to about 26 kHz. The motor did not respond like normal PWM. Changing the duty cycle did not noticeably change the motor behavior, but changing the square-wave frequency did. This confirmed that the speed input should be treated as pulse-frequency modulation, not duty-cycle PWM.
 
@@ -587,7 +587,7 @@ Also noted that the motor should be tested with the exact flywheel mounted, not 
 
 *Video: Bench test of the assembled Nidec flywheel motor. The test confirmed that the motor responds mainly to pulse frequency instead of duty cycle.*
 
-# 2026-04-05: Started the Control System Loop Design
+# 2026-04-01: Started the Control System Loop Design
 
 Started the control-system design from the reduced physical model. Split the controller into pitch, roll, and yaw channels instead of treating the robot as one large coupled system. This matched the hardware layout better: the drive wheel has the strongest authority over pitch and forward velocity, while the two flywheels generate body reaction torque for roll and yaw.
 
@@ -601,7 +601,7 @@ Separated the control authority as:
 
 Kept integral action out of the first inner balance loop because windup could easily make the robot overshoot while falling. Planned to only add integral terms later in slower outer loops, such as velocity regulation, after the basic balance loop worked.
 
-# 2026-04-06: Getting the Equations for the Control Loop
+# 2026-04-03: Getting the Equations for the Control Loop
 
 Converted the modeling equations into controller-side equations. For pitch balance, used the drive wheel as the actuator and wrote the stand-still pitch reference as zero:
 
@@ -655,7 +655,7 @@ u_1 = \tau_{fc}-\tau_{fd}
 
 At this stage, treated yaw as a later extension because Task 1 mainly needed pitch and roll stabilization.
 
-# 2026-04-08: Finalizing the Task 1 Control Design
+# 2026-04-04: Finalizing the Task 1 Control Design
 
 Finalized the Task 1 stand-still balancing architecture. The controller was separated into a pitch channel and a roll channel. The pitch channel sends commands to the drive wheel, and the roll channel sends differential commands to the two flywheels.
 
@@ -679,6 +679,40 @@ Main Task 1 control structure:
 - No yaw steering command yet
 
 Kept Task 1 intentionally simple so the first tuning target is only upright balance. This makes debugging easier because motor direction, IMU sign convention, pitch response, and roll response can be checked before adding motion commands.
+
+# 2026-04-08: Firmware Architecture and Subsystem Integration
+
+![Overall firmware architecture](Overall_firmware_architecture.png)
+
+Refactored the firmware into a cleaner subsystem-based structure around `main.cpp`. The control file now only coordinates the main runtime behavior, while the lower-level hardware details are separated into `IMU`, `Encoders`, `Comms`, `PIDController`, and `NidecMotor`.
+
+Integrated the MPU6050 IMU through the custom `IMU` class. The IMU setup scans both 0x68 and 0x69, configures the sensor for 200 Hz sampling, ±250 dps gyro, ±2 g accel, and a DLPF setting. Startup calibration averages 200 samples to calculate roll offset, pitch offset, and gyro bias. The board mounting correction is handled in code by swapping the sensor X/Y axes before computing roll and pitch.
+
+Integrated the encoder interface using interrupt-based count updates. Each encoder ISR triggers on channel A rising edge and reads channel B to determine sign. RPM is recalculated every 50 ms from count delta and PPR. This gives the control loop updated flywheel RPM and drive wheel RPM without blocking the 200 Hz loop.
+
+Integrated UART2 communication through `Comms`. The parser supports two packet types: `P,axis,kp,ki,kd` for live PID tuning and `D,vx,vz` for drive and turn commands. Telemetry is sent as `S,roll,pitch,yaw,driveRPM,flywheelL,flywheelR` at 50 Hz, which keeps the external controller updated without flooding serial bandwidth.
+
+Mapped the motor outputs to fixed ESP32-S3 pins. The drive motor uses L298N inputs on GPIO15 and GPIO16 with LEDC channels 0 and 1. The front and back Nidec flywheels use the `NidecMotor` wrapper, which starts PWM allocation from channel 2 to avoid channel conflict. The wrapper also handles direction changes by stopping first, setting the direction pin, then applying PWM.
+
+# 2026-04-10: Main Loop Runtime Flow
+
+![Main loop flow](Main_loop-flow.png)
+
+Implemented the main loop as a gated real-time control path instead of directly writing motor commands every iteration. Each loop first reads IMU data, updates encoder RPM, polls UART commands, and applies any received command before control output is allowed.
+
+The loop has three main protection gates. If IMU data is invalid, `stopAll()` is called and the firmware prints a wait message once per second. If roll or pitch exceeds the safety thresholds, motors are stopped immediately. The current limits are 45 degrees for pitch and 60 degrees for roll. A startup arm delay is also used so the IMU can settle before any motor command is applied.
+
+UART commands are handled before the control update. PID update packets are routed by axis name, such as `pspd`, `pang`, `roll`, `yawr`, `drive`, or `yaw`. Drive command packets update `driveVx` and `driveVz` after constraining both to -1 to 1. This makes it possible to tune gains and send motion commands without reflashing the ESP32.
+
+The loop computes the COM speed estimate before running the controller. The estimate combines drive wheel RPM and pitch angular velocity:
+
+`VCOM = wheelOmega * R + alphaDot * (R + r * cos(alpha))`
+
+Small deadbands are applied to wheel RPM, pitch gyro rate, and final VCOM so encoder noise and IMU drift do not create small unwanted drive commands.
+
+Control execution is rate-limited with `micros()` using `CONTROL_HZ = 200`. If the control tick is ready, the firmware runs either `runTask1()` or `runTask2()` depending on `CONTROL_TASK`. Motor commands then pass through deadzone logic, slew-rate limiting, flywheel shaping, and finally the hardware output functions.
+
+
 
 # 2026-04-13: Finalizing the Task 2 Control Design
 
@@ -743,3 +777,13 @@ Main Task 2 control structure:
 - Roll authority is prioritized over yaw when the flywheel commands saturate
 
 The final design kept Task 1 as the minimum balance controller and Task 2 as the full motion controller. This made the implementation easier to debug because pitch balance, roll balance, forward motion, and turning could be tested step by step instead of all at once.
+
+# 2026-04-16:
+
+
+# 2026-04-17:
+
+# 2026-04-20:
+
+# 2026-04-24:
+
