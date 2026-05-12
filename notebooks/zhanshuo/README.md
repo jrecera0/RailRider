@@ -84,7 +84,7 @@ Separated the electronics into four working blocks for later documentation and P
 - Communication: Raspberry Pi to ESP32 UART
 - Actuation: two flywheels and one drive wheel
 
-# Week of 2026-02-16: Early PCB Direction and One-Flywheel Board Planning
+# Week of 2026-02-16: Early PCB Direction 
 
 Started planning an early PCB revision for the one-flywheel version of the robot. The goal was to clean up the wiring around the ESP32-S3-DevKitC-1 and make early bench testing easier.
 
@@ -113,7 +113,7 @@ Placed the ESP32-S3-DevKitC-1 near the center of the layout and arranged the con
 *Figure: Early one-flywheel PCB layout. The ESP32 dev board is placed near the center, with subsystem connectors arranged around the board to reduce loose bench wiring.*
 
 
-# Week of 2026-02-16: Continue PCB brainstorming
+# Week of 2026-02-23: Continue PCB brainstorming
 Started building our own MCU section around the ESP32-S3-WROOM-1, as shown in figure below. The MCU draft already includes the main ESP32 module, EN and BOOT control, decoupling capacitors, a status LED, and basic UART breakout. This is the first step toward replacing the dev board with a custom onboard controller.
 ![PCB MCU starting schematic](pcb_mcu.png)
 
@@ -127,3 +127,124 @@ circuit as a backup option if needed.
 
 ![PCB Power starting schematic](pcb_power.png)
 *Figure: Current draft of the power conversion section.*
+
+# Week of 2026-02-23: Prepare for Breadboard Demo
+
+Started building the breadboard demo for the first project demonstration. Since the full RailRider platform was not ready yet, used a small temporary car platform to test the basic project pipeline: camera detection, Raspberry Pi processing, UART communication, and ESP32 motor control.
+
+Built the demo around two main systems:
+
+- Raspberry Pi computer vision system
+- ESP32 control system
+
+The Raspberry Pi side handled the camera stream and object or tag detection. The detection result was sent to the ESP32 as a bounding box instead of a real measured distance. The basic idea was that a larger bounding box means the object is closer, and a smaller bounding box means the object is farther away.
+
+Defined the UART packet from the Raspberry Pi to the ESP32 as:
+
+```text
+frame_w,frame_h,bbox_x,bbox_y,bbox_w,bbox_h
+```
+
+Defined the no-detection packet as:
+
+```text
+-1,-1,-1,-1,-1,-1
+```
+
+Used UART2 on the ESP32 for communication with the Raspberry Pi:
+
+- RX on GPIO18
+- TX on GPIO17
+- Baud rate 115200
+- Shared ground between Raspberry Pi and ESP32
+
+Set up the ESP32 side to parse the six comma-separated values from each packet. The parsed data included the camera frame size and the bounding box location and size. The frame size was used to normalize the target area and horizontal position so that the control logic could work based on ratios instead of fixed pixel values.
+
+Used an L298N H-bridge to control the two motors on the temporary car platform. Each motor used two direction pins and one PWM enable pin.
+
+Motor A pins:
+
+- IN1 on GPIO4
+- IN2 on GPIO5
+- ENA on GPIO6
+
+Motor B pins:
+
+- IN3 on GPIO7
+- IN4 on GPIO8
+- ENB on GPIO9
+
+Configured ESP32 LEDC PWM with:
+
+- PWM frequency: 1 kHz
+- PWM resolution: 8 bit
+- Command range: 0 to 255
+
+Added a motor self-test in `setup()` before entering the main loop. The test briefly spins Motor A forward and backward, Motor B forward and backward, and then both motors forward. This was used to check the L298N wiring, motor direction, and PWM output before running the object-following behavior.
+
+Added an MPU-6050 IMU on I2C for yaw-rate feedback:
+
+- SDA on GPIO13
+- SCL on GPIO14
+- VCC to 3.3 V
+- GND to GND
+- AD0 low for address 0x68
+
+Added an MPU-6050 self-test that checks the IMU connection and prints yaw-rate readings. The yaw rate was read from the z-axis gyro value and converted using:
+
+```text
+yawRate = gz / 131.0
+```
+
+Implemented the object-following control using three parts:
+
+- Forward speed from bounding box area ratio
+- Steering from bounding box center offset
+- Small drift correction from IMU yaw rate
+
+Calculated the bounding box area ratio as:
+
+```text
+areaRatio = bbox_w * bbox_h / (frame_w * frame_h)
+```
+
+Used the area ratio to choose the base motor speed:
+
+- Stop if area ratio is at least 0.24
+- Slow speed if area ratio is at least 0.16
+- Very fast speed if area ratio is at most 0.07
+- Fast speed for the middle range
+
+Used these speed values in the code:
+
+- Very fast: 220
+- Fast: 185
+- Slow: 80
+- Minimum speed: 80
+
+Calculated steering from the horizontal position of the detected object. The target center was compared with the center of the image frame. If the object was outside the steering deadzone, one motor was sped up and the other motor was slowed down to turn toward the object.
+
+Used the steering settings:
+
+- Steering deadzone: 0.10
+- Maximum steering trim: 50
+
+Added a simple gyro correction term using the MPU-6050 yaw rate. This was used to reduce drift while the car was driving straight. The correction was applied in opposite directions to the two motors.
+
+Used the gyro correction setting:
+
+- GYRO_KP = 0.5
+
+Added safety stop behavior in the main loop. If the Raspberry Pi stopped sending packets for more than 300 ms, the ESP32 stopped both motors. Also added a detection hold time so the car would stop if the target was lost for too long.
+
+Used the safety timing values:
+
+- UART timeout: 300 ms
+- Near target detection hold: 120 ms
+- Far target detection hold: 1200 ms
+
+<video src="Breadboard_demo.mov" controls width="700"></video>
+
+*Figure: Breadboard demo video. The temporary car platform was used to test the camera-to-control pipeline before the full RailRider hardware was ready. The Raspberry Pi detected the target and sent bounding box data to the ESP32 through UART. The ESP32 then adjusted the L298N motor commands based on the target size and horizontal position.*
+
+Tested the demo as a simplified version of the final robot system. The temporary car did not test self-balancing, but it did test the communication and control structure needed later: Raspberry Pi for higher-level perception, ESP32 for lower-level motor control, and UART as the connection between the two boards.
