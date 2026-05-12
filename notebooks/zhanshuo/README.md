@@ -109,7 +109,7 @@ Organized the schematic around connectors instead of complicated onboard circuit
 
 Placed the ESP32-S3-DevKitC-1 near the center of the layout and arranged the connectors around it by subsystem. This made the wiring easier to follow during early integration.
 
-![Early one-flywheel PCB layout](pcb_previous layout.png)
+![Early one-flywheel PCB layout](pcb_previous_layout.png)
 
 *Figure: Early one-flywheel PCB layout. The ESP32 dev board is placed near the center, with subsystem connectors arranged around the board to reduce loose bench wiring.*
 
