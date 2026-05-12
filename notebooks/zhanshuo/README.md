@@ -804,17 +804,121 @@ Task 2 mixes flywheel commands using differential roll control plus common-mode 
 # 2026-04-17: Finalize the PCB design: Layouts & Ordered on JLCPCB
 
 # 2026-04-20: Tuning the Robot (Before the arrival of PCB)
+# 2026-04-20: Tuning the Robot Before the Arrival of PCB
 
+Started tuning the self-balancing control code before the custom PCB arrived. The robot was still running from bench wiring, so the main goal was to tune the controller logic and actuator response before moving everything onto the PCB.
+
+Focused on two balance directions first:
+
+- Roll balance through the two Nidec flywheels
+- Pitch balance through the drive wheel and L298N
+
+Used the current `main.cpp` and `NidecMotor.h` values as the baseline. Roll tuning was treated as the first priority because the flywheels were the least predictable actuators. The Nidec motors had a minimum useful command, asymmetric response between positive and negative correction, and a delay from spin-up and braking. Because of that, tuning only the PID gains was not enough. The command shaping, small-command cutoff, quiet zone, and slew rate also had to be checked together.
+
+## Roll and Flywheel Balance Tuning
+
+| Variable | Current value | What it does | Increase | Decrease |
+| --- | ---: | --- | --- | --- |
+| ROLL_ZERO_DEG | 3.0 | Roll equilibrium point. relRoll = roll - rollZero | Shifts balance point one way | Shifts balance point the other way |
+| ROLL_KP_POS | 30.0 | Roll angle gain for positive roll error | Stronger correction, stiffer balance | Weaker, softer correction |
+| ROLL_KP_NEG | 40.0 | Roll angle gain for negative roll error | Stronger correction on negative side | Weaker negative-side correction |
+| ROLL_KD_POS | 0.12 | Roll-rate damping for positive side | More damping, less overshoot | Less damping, more oscillation |
+| ROLL_KD_NEG | 0.18 | Roll-rate damping for negative side | More damping on negative side | More oscillation on negative side |
+| ROLL_QUIET_DEG | 2.0 | Roll angle quiet zone near equilibrium | Less jitter, but more drift before correction | More active near upright, but more jitter |
+| ROLL_QUIET_DPS | 5.0 | Roll angular-speed quiet zone | Motor turns off more easily near stillness | Motor keeps correcting slow motion |
+| ROLL_FAR_DEG | 4.0 | Angle where extra roll gain begins | Boost starts later | Boost starts earlier |
+| ROLL_VERY_FAR_DEG | 6.0 | Angle where stronger boost begins | Strong boost starts later | Strong boost starts earlier |
+| ROLL_CMD_SOFT_MAX | 380.0 | Max roll command before final clipping | More max authority, up to about 400 | Less max authority |
+| ROLL_CONTROL_SIGN | 1 | Overall roll correction sign | Flip only if correction direction is wrong | Flip only if correction direction is wrong |
+| ROLL_FLYWHEEL_MIX_SIGN | -1 | Makes two flywheels act differentially for roll | Do not tune normally | Only change if flywheel mixing direction is wrong |
+
+## Flywheel Command Shaping and Deadzone
+
+| Variable | Current value | What it does | Increase | Decrease |
+| --- | ---: | --- | --- | --- |
+| FLY_MIN_EFFECTIVE_CMD_POS | 55 | Minimum useful command for positive flywheel correction | Stronger small-error response | Gentler, but may not overcome motor deadzone |
+| FLY_MIN_EFFECTIVE_CMD_NEG | 85 | Minimum useful command for negative flywheel correction | Stronger small-error response on negative side | Gentler, but may be too weak |
+| FLY_SMALL_CMD_CUTOFF | 20 | Kills tiny flywheel commands | Less jitter, but more dead/lazy near upright | More sensitive, but more jitter |
+| FLY_DEADZONE | 0 | Generic flywheel command deadzone before shaping | Forces minimum command earlier | More direct raw command |
+| SLEW_RATE_FLY | 80 | Max flywheel command change per control loop | Faster flywheel command ramp, more aggressive | Smoother, but slower response |
+| NIDEC_MAX | 400 | Max software command to Nidec flywheel | Should not go above 400 right now | Reduces max authority |
+| NIDEC_PWM_FULL_SCALE | 400 | Full-scale command passed into Nidec wrapper | Usually keep same as NIDEC_MAX | Usually keep same as NIDEC_MAX |
+
+## Pitch and Drive-Wheel Balance Tuning
+
+| Variable | Current value | What it does | Increase | Decrease |
+| --- | ---: | --- | --- | --- |
+| pidPitchAngle Kp | 10.0 | Pitch angle correction gain for drive wheel | Stronger pitch correction, drive wheel reacts harder | Weaker pitch correction |
+| pidPitchAngle Ki | 0.0 | Pitch angle integral correction | Can remove steady bias, but risky | Less drift correction |
+| pidPitchAngle Kd | 0.30 | Pitch angular-rate damping | Less pitch overshoot | More pitch oscillation |
+| pidPitchSpeed Kp | 4.0 | COM speed loop gain, sets target pitch from speed error | More aggressive speed/position holding | Softer speed correction |
+| pidPitchSpeed Ki | 0.0 | Speed loop integral correction | Can reduce slow drift, but may wind up | Less long-term correction |
+| pidPitchSpeed Kd | 0.0 | Speed loop damping | Usually not needed first | Usually keep 0 first |
+| MAX_PITCH_CMD | 10.0 | Max target pitch angle from speed loop | Allows more lean/drive correction | Limits pitch command, safer but weaker |
+| MAX_VCOM_CMD | 0.35 | Max COM velocity command in Task 2 | Faster driving target | Slower driving target |
+| DRIVE_DEADZONE | 20 | Minimum drive-wheel command if nonzero | Helps overcome motor deadzone | Gentler but may not move motor |
+| SLEW_RATE_DW | 5 | Max drive-wheel command change per loop | Faster drive-wheel response | Smoother but slower |
+| DRIVE_SIGN | 1 | Drive command sign | Flip only if drive direction is wrong | Flip only if drive direction is wrong |
+| DRIVE_INVERTED | true | Swaps forward/reverse PWM outputs | Change only if drive motor direction is wrong | Change only if drive motor direction is wrong |
+
+## Physical Constants Used in Pitch Speed Estimate
+
+| Variable | Current value | What it does | Increase | Decrease |
+| --- | ---: | --- | --- | --- |
+| WHEEL_RADIUS_M | 0.070 | Wheel radius used in COM velocity estimate | Larger estimated wheel speed contribution | Smaller estimated wheel speed contribution |
+| COM_OFFSET_M | 0.068 | COM offset used in pitch-rate velocity estimate | Larger body pitch contribution to vCom | Smaller body pitch contribution |
+| G_CONST | 9.81 | Gravity constant | Do not tune normally | Do not tune normally |
+
+## Task 2 Yaw and Turning Values
+
+| Variable | Current value | What it does | Increase | Decrease |
+| --- | ---: | --- | --- | --- |
+| pidYawRate Kp | 3.0 | Yaw-rate correction gain | Stronger turning/yaw correction | Weaker yaw correction |
+| pidYawRate Ki | 0.03 | Yaw-rate integral correction | More steady yaw correction, but can wind up | Less long-term yaw correction |
+| pidYawRate Kd | 0.0 | Yaw-rate damping | Usually not needed first | Usually keep 0 first |
+| MAX_ROLL_CMD | 10.0 | Max roll target from lean compensation | More lean allowed in turns | Less lean allowed |
+| MAX_YAW_RATE_CMD | 80.0 | Max yaw-rate command | Faster turning | Slower turning |
+| LEAN_K | 0.70 | Lean-angle feedforward scale | More lean during turns | Less lean during turns |
+
+## Nidec Motor Wrapper Values
+
+| Variable | Current value | What it does | Increase | Decrease |
+| --- | ---: | --- | --- | --- |
+| kPwmFreq | 25000 Hz | PWM frequency sent to Nidec control pin | May change motor response/noise | May change motor response/noise |
+| kPwmRes | 10 bit | PWM duty resolution | Usually do not tune | Usually do not tune |
+| brakePin behavior | brake LOW in stop() | Actively brakes flywheel when stopped or direction changes | Stronger stopping, but can kill flywheel momentum | Releasing brake may keep flywheel spinning smoother |
+
+## Safety and Control Loop Values
+
+| Variable | Current value | What it does | Increase | Decrease |
+| --- | ---: | --- | --- | --- |
+| CONTROL_HZ | 200 | Control loop frequency | Faster control, more CPU/load | Slower control |
+| MAX_SAFE_PITCH_DEG | 45.0 | Pitch safety cutoff | Allows larger pitch before shutdown | Safer, shuts down earlier |
+| MAX_SAFE_ROLL_DEG | 60.0 | Roll safety cutoff | Allows larger roll before shutdown | Safer, shuts down earlier |
+
+Tuning order used for the bench setup:
+
+1. Adjust ROLL_ZERO_DEG until relRoll is near zero when the robot is physically upright.
+2. Tune ROLL_KP_POS and ROLL_KP_NEG so small roll errors around 1 to 3 degrees produce a clear correction.
+3. Tune ROLL_KD_POS and ROLL_KD_NEG to reduce shaking and overshoot.
+4. Adjust ROLL_QUIET_DEG, ROLL_QUIET_DPS, FLY_SMALL_CMD_CUTOFF, and FLY_MIN_EFFECTIVE_CMD_POS/NEG to reduce jitter without making the robot too lazy near upright.
+5. Tune the pitch loop using pidPitchAngle Kp and Kd, then pidPitchSpeed Kp, DRIVE_DEADZONE, and SLEW_RATE_DW.
+6. Leave yaw and turning for later, since standing balance needs to work before Task 2 driving can be meaningful.
+
+The main tuning issue before the PCB arrived was that the flywheel behavior was not only a gain problem. The Nidec motors had a command threshold and asymmetric response, so the controller needed both feedback tuning and command shaping. Roll zero, minimum effective command, and slew rate were treated as equally important as the actual roll PD gains.
 
 # 2026-04-24: Initialization of Running 
 ![Initialization of Running](initialization.mov)
 
 
 # 2026-04-28: IMU Correction
+After the Pi died, we moved the back to breadboard for programming the esp32.
 Finally after replacing back to MPU6050, solved the IMU issue, and made progress on IMU correction with all the pitch-roll-yall angles
 ![Testing IMU](IMU_Correction.mov)
 
 # 2026-04-29: Fried PCB, soldering a new one
+Moving the back to breadboard for programming the esp32, but we still want to use the pcb board as a power distribution, so we insert jumper wires into the JST connectors.
+While I try to debug the reason flywheel not moving, I accidentally short two 12V pin together, ending up fried the pcb board we had.
 ![Fried PCB](pcb_real1.jpeg)
 
 *Figure: 12v power trail on the right got burned*
