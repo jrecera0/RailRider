@@ -99,11 +99,10 @@ Signals planned for the board included:
 - Motor-driver control lines
 - 3.3 V, 5 V, and GND distribution
 
-Added a small voltage divider section for battery measurement so the ESP32 could read a scaled battery voltage through an ADC pin. This was mainly for early battery monitoring and power debugging.
 
 Organized the schematic around connectors instead of complicated onboard circuitry. The board was meant to reduce loose jumper wires and make the system easier to assemble during bench testing.
 
-![Early one-flywheel PCB schematic](pcb_previous schematic.png)
+![Early one-flywheel PCB schematic](pcb_previous_schematic.png)
 
 *Figure: Early one-flywheel PCB schematic. The board routes ESP32-S3-DevKitC-1 signals to subsystem connectors, including IMU, UART, encoder, motor-driver, and battery-sensing connections.*
 
@@ -113,4 +112,18 @@ Placed the ESP32-S3-DevKitC-1 near the center of the layout and arranged the con
 
 *Figure: Early one-flywheel PCB layout. The ESP32 dev board is placed near the center, with subsystem connectors arranged around the board to reduce loose bench wiring.*
 
-Kept this PCB revision tied to the one-flywheel direction at this stage. The design was mainly used to check pin mapping, connector organization, and the general PCB workflow before moving further into hardware integration.
+
+# Week of 2026-02-16: Continue PCB brainstorming
+Started building our own MCU section around the ESP32-S3-WROOM-1, as shown in figure below. The MCU draft already includes the main ESP32 module, EN and BOOT control, decoupling capacitors, a status LED, and basic UART breakout. This is the first step toward replacing the dev board with a custom onboard controller.
+![PCB MCU starting schematic](pcb_mcu.png)
+
+*Figure: Current ESP32-S3-WROOM-1 MCU schematic draft.*
+
+Also drafted the onboard power section, shown in figure below. The goal is to step the battery
+voltage (12v) down to 5 V and 3.3 V on the PCB so the board can support the ESP32, logic, and other
+subsystems more cleanly. However, this part is still being refined. For safety and easier debugging,
+we will likely prioritize using an external buck breakout board first, and keep the onboard power
+circuit as a backup option if needed.
+
+![PCB Power starting schematic](pcb_power.png)
+*Figure: Current draft of the power conversion section.*
