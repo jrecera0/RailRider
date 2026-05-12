@@ -590,6 +590,12 @@ Also noted that the motor should be tested with the exact flywheel mounted, not 
 
 # 2026-03-31: Starting to Finalize the PCB design: Schematics
 
+The final PCB was redesigned for the two-flywheel system and uses the ESP32-S3-WROOM-1 directly on the board instead of the development board. This revision integrates the MCU, flywheel connectors, drive motor interface, IMU connector, Raspberry Pi UART connector, USB programming port, battery-monitoring inputs, and power circuitry into one compact board. The ESP32 module was placed near the board edge for antenna clearance, and the connectors were arranged around it so each subsystem could route to nearby pins with less trace crossover.
+
+![Final two-flywheel PCB schematic.](pcbschematics.png)
+*Final two-flywheel PCB schematic.*
+
+
 
 # 2026-04-02: Started the Control System Loop Design
 
@@ -802,8 +808,13 @@ Task 2 mixes flywheel commands using differential roll control plus common-mode 
 
 
 # 2026-04-17: Finalize the PCB design: Layouts & Ordered on JLCPCB
+The layout separated high-current power routing from lower-current signal routing. The 12 V battery and motor traces were made wider, about 60 mil, while the 5 V and 3.3 V rails used about 25 mil traces and normal signal traces used about 10 mil. The USB D$+$ and D$-$ lines were routed as a differential pair to the ESP32 native USB pins. The board also includes a 5 V to 3.3 V regulator, local ESP32 decoupling, BOOT and RESET circuitry, battery-sense resistor dividers, and top and bottom ground pours with stitching vias. Some protection footprints were kept in the design but left as DNP parts for the prototype.
 
-# 2026-04-20: Tuning the Robot (Before the arrival of PCB)
+![Final two-flywheel PCB layout font view.](pcblayout_front.png)
+
+*Final front-side PCB layout for the two-flywheel RailRider board. The ESP32-S3-WROOM-1 is placed near the board edge for antenna clearance, with subsystem connectors arranged around it for cleaner routing*
+
+
 # 2026-04-20: Tuning the Robot Before the Arrival of PCB
 
 Started tuning the self-balancing control code before the custom PCB arrived. The robot was still running from bench wiring, so the main goal was to tune the controller logic and actuator response before moving everything onto the PCB.
@@ -931,4 +942,5 @@ While I try to debug the reason flywheel not moving, I accidentally short two 12
 *Figure: Making a new one with battery input and JST connectors*
 
 # 2026-04-30: Testing Moving Forward
+Finally got the motors and IMU all working sort of normally after integrating pcb, and made the bot moving forward.
 ![Testing moving forward](moving_forward.mov)
