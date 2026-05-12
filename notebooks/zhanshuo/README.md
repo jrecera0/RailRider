@@ -562,6 +562,8 @@ Bench tested the assembled Nidec 24H055M020 flywheel motor before putting it int
 
 Set up the motor with 12 V power and a shared ground between the motor driver, function generator, and oscilloscope. Used the function generator to drive the speed input with a square wave and used the oscilloscope to verify the actual waveform going into the motor. Kept the direction and brake lines fixed during the test so that only the speed-control input was changing.
 
+# 2026-04-03: Continue Bench Testing
+
 Tested the motor speed input by sweeping the square-wave frequency from very low frequency up to about 26 kHz. The motor did not respond like normal PWM. Changing the duty cycle did not noticeably change the motor behavior, but changing the square-wave frequency did. This confirmed that the speed input should be treated as pulse-frequency modulation, not duty-cycle PWM.
 
 The useful test result was that the motor cared much more about edge timing and frequency than pulse width. A close-to-50 percent square wave behaved more like the expected control signal. This matches the tone-style control method used by other people testing this motor, where the command is basically a square wave with adjustable frequency.
@@ -583,5 +585,5 @@ Also noted that the motor should be tested with the exact flywheel mounted, not 
 
 ![Testing flywheel motor](Testing_motor.mov)
 
-*Video: Bench test of the assembled Nidec flywheel motor. A function generator was used to drive the speed input while the frequency was swept and the waveform was checked on the oscilloscope. The test confirmed that the motor responds mainly to pulse frequency instead of duty cycle.*
+*Video: Bench test of the assembled Nidec flywheel motor. The test confirmed that the motor responds mainly to pulse frequency instead of duty cycle.*
 
