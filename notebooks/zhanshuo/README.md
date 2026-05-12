@@ -587,3 +587,10 @@ Also noted that the motor should be tested with the exact flywheel mounted, not 
 
 *Video: Bench test of the assembled Nidec flywheel motor. The test confirmed that the motor responds mainly to pulse frequency instead of duty cycle.*
 
+# 2026-04-05: Started the Control System Loop Design
+
+# 2026-04-06: Getting the equations for Control Loop
+
+# 2026-04-08: Finalizing the Task 1 Control Design
+
+# 2026-04-13: Finalizing the Task 2 Control Design
